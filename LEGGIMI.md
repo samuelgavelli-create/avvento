@@ -9,12 +9,6 @@ avvento/
 ├── index.html            pagina neutra (chi apre l'indirizzo principale non vede nulla)
 ├── sw.js                 fa funzionare l'app offline e prende gli aggiornamenti
 ├── motore/               animazioni, giochi e stile: non serve toccarlo
-├── mamma/
-│   ├── contenuti.js      ← l'unico file da modificare
-│   ├── foto/  audio/     le tue foto e i tuoi vocali
-│   ├── icone/            icona dell'app
-│   ├── anteprima.jpg     immagine che WhatsApp mostra sotto il link
-│   └── index.html, manifest.webmanifest
 ├── martina-spjh/         calendario di Martina (tema "velluto", contenuti codificati)
 └── strumenti/            file-singolo.py (versione in un file) e codifica.js (codifica i contenuti)
 ```
