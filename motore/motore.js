@@ -674,7 +674,7 @@ const RENDER = {
       const rot = (i % 2 ? 1 : -1) * (1.5 + ((i * 3) % 5));
       let stampa;
       if (f.src) {
-        const img = h('img', { alt: f.didascalia || 'Foto', decoding: 'async', src: f.src });
+        const img = h('img', { alt: f.didascalia || 'Foto', decoding: 'async', src: f.src, style: f.posizione ? { objectPosition: f.posizione } : null });
         img.addEventListener('error', () => img.replaceWith(h('span', { class: 'foto-vuota' }, 'Foto in arrivo')));
         stampa = img;
       } else stampa = h('span', { class: 'foto-vuota' }, 'Foto in arrivo');
@@ -686,6 +686,7 @@ const RENDER = {
     x.el.append(pila);
     if (d.testo) x.el.append(paragrafi(d.testo, 'nota'));
     x.hooks.push(() => carte[0].classList.add('sviluppa'));
+    if (d.salva !== false && lista.some(f => f.src)) x.el.append(bottoneGalleria(lista.filter(f => f.src), x.chiave));
     if (lista.length < 2) return;
     x.el.insertBefore(h('p', { class: 'suggerimento' }, `Tocca la foto per vedere la prossima (${lista.length})`), pila.nextSibling);
     let ordine = [...carte], occ = false;
@@ -827,10 +828,21 @@ const RENDER = {
       area.replaceChildren();
       const tot = dom.length, e = d.esito || {};
       const frase = punti === tot ? (e.tutte || 'Perfetto, tutte giuste!') : punti >= tot / 2 ? (e.buono || 'Niente male!') : (e.poche || 'Ci sei quasi!');
-      area.append(tot > 1 ? h('p', { class: 'q-punteggio' }, `${punti} su ${tot}`) : null, h('p', { class: 'q-esito', style: tot > 1 ? null : { fontSize: '2rem' } }, frase));
-      const soglia = d.soglia || 0;
-      if (punti >= soglia) x.fine();
-      else area.append(h('p', null, `Per il premio ne servono almeno ${soglia}.`), h('button', { class: 'btn', type: 'button', onclick: () => { i = 0; punti = 0; [...prog.children].forEach(p => { p.className = 'q-punto'; }); mostra(); } }, 'Riprova'));
+      area.append(...[tot > 1 ? h('p', { class: 'q-punteggio' }, `${punti} su ${tot}`) : null].filter(Boolean), h('p', { class: 'q-esito', style: tot > 1 ? null : { fontSize: '2rem' } }, frase));
+      const soglia = d.premio ? (d.soglia || tot) : (d.soglia || 0);
+      if (punti >= soglia) {
+        if (d.premio) {
+          /* premio: una foto (o più) che si "sviluppa" solo se risponde bene */
+          const p = typeof d.premio === 'string' ? { foto: [{ src: d.premio }] } : d.premio;
+          const box = h('div', { class: 'q-premio' }, p.titolo ? h('p', { class: 'q-numero' }, p.titolo) : null);
+          const sub = { el: box, hooks: [], chiave: x.chiave + '-premio', fine() {} };
+          RENDER.foto({ foto: p.foto || [{ src: p.src, didascalia: p.didascalia, posizione: p.posizione }], testo: p.testo, salva: p.salva }, sub);
+          area.append(box);
+          box.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 500, easing: 'ease-out' });
+          setTimeout(() => sub.hooks.forEach(f => f()), RIDOTTO ? 1 : 250);
+        }
+        x.fine();
+      } else area.append(h('p', null, d.premio ? (tot > 1 ? `Per il premio ne servono almeno ${soglia}.` : 'Riprova: c\'è un premio se indovini 🎁') : `Per il premio ne servono almeno ${soglia}.`), h('button', { class: 'btn', type: 'button', onclick: () => { i = 0; punti = 0; [...prog.children].forEach(p => { p.className = 'q-punto'; }); mostra(); } }, 'Riprova'));
     }
     if (dom.length) mostra();
   },
@@ -977,6 +989,48 @@ function grattaECopri(cv, box, fatto) {
   cv.addEventListener('pointermove', e => { if (!giu) return; const p = pos(e); gratta(ultimo, p); ultimo = p; });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => cv.addEventListener(t, () => { if (giu) { giu = false; controlla(); } }));
   return { svela };
+}
+
+/* "Aggiungi alla galleria": le foto non hanno data negli EXIF, quindi il
+   telefono le salva con la data di oggi e finiscono in cima al rullino.
+   iPhone/iPad: foglio di condivisione → «Salva immagini». Altri: download. */
+function bottoneGalleria(foto, chiave) {
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const n = foto.length;
+  const etichetta = n > 1 ? 'Aggiungi alla galleria' : 'Salva nella galleria';
+  const btn = h('button', { class: 'btn secondario', type: 'button' }, etichetta);
+  const nota = h('p', { class: 'suggerimento' }, ios ? `Poi tocca «Salva ${n > 1 ? n + ' immagini' : 'immagine'}»` : '');
+  nota.hidden = true;
+  const ripristina = (t, ms) => { btn.textContent = t; setTimeout(() => { btn.textContent = etichetta; btn.disabled = false; }, ms); };
+  btn.addEventListener('click', async () => {
+    if (btn.disabled) return;
+    btn.disabled = true; btn.textContent = 'Preparo le foto…';
+    try {
+      const file = await Promise.all(foto.map(async (f, i) => {
+        const r = await fetch(f.src); if (!r.ok) throw new Error('foto');
+        const b = await r.blob();
+        return new File([b], `${String(C.id || 'avvento').replace(/\W+/g, '')}-${chiave}-${i + 1}.jpg`, { type: b.type || 'image/jpeg' });
+      }));
+      if (ios && navigator.canShare && navigator.canShare({ files: file })) {
+        nota.hidden = false; btn.textContent = etichetta;
+        await navigator.share({ files: file });
+        ripristina('Fatto 💾', 2500);
+      } else {
+        for (const [i, f] of file.entries()) {
+          const url = URL.createObjectURL(f);
+          const a = h('a', { href: url, download: f.name, hidden: true });
+          document.body.append(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 60000);
+          if (i < file.length - 1) await new Promise(ok => setTimeout(ok, 400));
+        }
+        ripristina(n > 1 ? 'Foto salvate 💾' : 'Foto salvata 💾', 2500);
+      }
+    } catch (e) {
+      if (e && e.name === 'AbortError') { btn.textContent = etichetta; btn.disabled = false; nota.hidden = true; return; }
+      ripristina('Non riesco: tieni premuta la foto per salvarla', 4000);
+    }
+  });
+  return h('div', null, h('div', { class: 'btn-riga' }, btn), nota);
 }
 
 function icsHref(d) {
