@@ -412,6 +412,7 @@ canvas.fx{z-index:80}
   background:var(--carta);color:var(--inchiostro);box-shadow:0 -20px 60px -20px rgba(0,0,0,.55);
   transform:translateY(105%);visibility:hidden;transition:transform .45s var(--molla),visibility 0s linear .45s;
 }
+.foglio{max-height:88vh;max-height:88dvh;overflow-y:auto;overscroll-behavior:contain}
 .foglio.aperto{transform:none;visibility:visible;transition:transform .45s var(--molla),visibility 0s}
 .foglio h2{margin:0 0 .4rem;font:400 1.55rem/1.15 var(--f-display)}
 .foglio p{margin:0 0 .8rem}
@@ -451,3 +452,68 @@ body.con-barra .foglio{padding-bottom:calc(5rem + env(safe-area-inset-bottom))}
   :root{--gap:9px}
   .testata{padding-top:2.4rem}
 }
+
+/* ---------- gratta e vinci lungo ---------- */
+.gv{--gv-ar:#F26A1B;--gv-ar2:#C8431A;--gv-crema:#FFF6E6;--gv-blu:#14476B;
+  position:relative;max-width:340px;margin:.4rem auto 0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;border-radius:14px;overflow:hidden;background:var(--gv-crema);color:#2A1A10;
+  box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 14px 30px -14px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.06)}
+.gv-testa{position:relative;overflow:hidden;padding:1.3rem 1rem 1.1rem;text-align:center;color:#fff;
+  background:radial-gradient(120% 90% at 50% 115%,#FFC24A 0 22%,transparent 23%),linear-gradient(180deg,#1C8FC9,#56B9E3 70%,#FFD98A)}
+.gv-sole{position:absolute;left:50%;bottom:-70px;width:220px;height:220px;translate:-50% 0;border-radius:50%;
+  background:repeating-conic-gradient(rgba(255,236,170,.38) 0 7deg,transparent 7deg 18deg);pointer-events:none}
+.gv-marchio{position:relative;margin:0;font:400 2.1rem/1 var(--f-display);letter-spacing:.01em;
+  text-shadow:0 2px 0 var(--gv-ar2),0 4px 0 rgba(0,0,0,.18);color:#fff}
+.gv-motto{position:relative;margin:.35rem 0 0;font:700 1.2rem/1 var(--f-mano);color:var(--gv-blu)}
+.gv-regole{display:grid;gap:6px;margin:.8rem .8rem 0}
+.gv-regola{display:flex;align-items:center;gap:.7rem;padding:.5rem .75rem;border-radius:10px;background:var(--gv-ar);color:#fff}
+.gv-regola+.gv-regola{background:var(--gv-blu)}
+.gv-regola .gv-icona,.gv-tris{flex:none;display:grid;place-items:center;width:40px;height:44px;background:#fff;border-radius:8px;padding:2px 6px}
+.gv-tris{width:auto;min-width:40px;font:800 .8rem/1 var(--f-testo);letter-spacing:.04em;color:var(--gv-ar2);white-space:nowrap}
+.gv-regola p{margin:0;font:600 .9rem/1.25 var(--f-testo)}
+.gv-regola strong{font-weight:800}
+.gv-etichetta{margin:.9rem 0 .35rem;text-align:center;font:800 .78rem/1 var(--f-testo);letter-spacing:.14em;text-transform:uppercase;color:var(--gv-ar2)}
+.gv-area{position:relative;margin:0 .8rem;border-radius:10px;overflow:hidden;touch-action:none}
+.gv-griglia{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px;background:#FFE7C2;
+  background-image:radial-gradient(rgba(200,67,26,.12) 1px,transparent 1.2px);background-size:9px 9px}
+.gv-cella{display:grid;place-items:center;aspect-ratio:3/4;border-radius:8px;background:#fff;box-shadow:0 0 0 1px rgba(200,67,26,.18) inset}
+.gv-cella b{font:800 1.45rem/1 var(--f-testo);color:var(--gv-blu);font-variant-numeric:tabular-nums}
+.gv-sim{align-content:center;gap:2px}
+.gv-sim .gv-icona{width:62%;display:block}
+.gv-sim small{font:800 .58rem/1 var(--f-testo);letter-spacing:.08em;color:var(--gv-ar2)}
+.gv-icona svg{display:block;width:100%;height:100%}
+.gv.vinto .gv-win{background:#FFF0B8;box-shadow:0 0 0 2.5px var(--gv-ar) inset;animation:gv-pulsa 1.1s ease-in-out 3}
+@keyframes gv-pulsa{50%{transform:scale(1.08)}}
+.gv-esito{margin:.8rem .8rem 0;text-align:center}
+.gv-esito p{margin:.2rem 0}
+.gv-timbro{display:inline-block;padding:.25rem .8rem;border:3px solid #8C8C8C;border-radius:8px;rotate:-5deg;
+  font:800 1.15rem/1 var(--f-testo);letter-spacing:.12em;color:#8C8C8C}
+.gv-timbro.vinto{border-color:var(--gv-ar);color:var(--gv-ar)}
+.gv-piede{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-top:.9rem;padding:.55rem .9rem .7rem;
+  border-top:1.5px dashed rgba(200,67,26,.35);font:600 .72rem/1 var(--f-testo);color:#7A5A44;font-variant-numeric:tabular-nums}
+.gv-barre{width:58px;height:18px;background:repeating-linear-gradient(90deg,#2A1A10 0 1px,transparent 1px 3px,#2A1A10 3px 5px,transparent 5px 6px)}
+@media (prefers-reduced-motion:reduce){.gv.vinto .gv-win{animation:none}}
+
+/* ---------- portafoglio ---------- */
+.pf-btn{position:relative}
+.pf-conto{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--accento);color:#fff;
+  font:700 .7rem/18px var(--f-testo);text-align:center;box-shadow:0 0 0 2px var(--fondo,#000)}
+.pf-intro{color:var(--tenue)}
+.pf-titolo{margin:1.1rem 0 .5rem;font:800 .78rem/1 var(--f-testo);letter-spacing:.12em;text-transform:uppercase;color:var(--tenue)}
+.pf-ticket{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.8rem;margin:0 0 .6rem;padding:.8rem .9rem;
+  border-radius:12px;background:color-mix(in srgb,var(--oro-1) 30%,#fff);box-shadow:0 6px 14px -10px rgba(0,0,0,.4);}
+.pf-icona{font-size:1.7rem;line-height:1}
+.pf-testo p{margin:0}
+.foglio .pf-testo p{margin:0}
+.pf-sopra{font:700 1.05rem/1.1 var(--f-mano);color:var(--tenue)}
+.pf-cosa{font:400 1.2rem/1.15 var(--f-display);color:var(--accento);margin:.1rem 0 .2rem!important}
+.pf-riga{font-size:.85rem;color:var(--tenue)}
+.pf-lato{display:grid;justify-items:center;gap:.35rem;width:5.4rem;padding-left:.8rem;border-left:1.5px dashed color-mix(in srgb,var(--accento) 35%,transparent)}
+.pf-num{font-size:.7rem;font-weight:700;color:var(--tenue);white-space:nowrap}
+.pf-usa{min-height:40px;padding:.45rem .9rem;font-size:.9rem}
+.pf-timbro{display:grid;padding:.2rem .45rem;border:2.5px solid var(--accento);border-radius:7px;rotate:-10deg;
+  font:800 .85rem/1.05 var(--f-testo);letter-spacing:.06em;color:var(--accento);text-align:center}
+.pf-timbro small{font-size:.62rem;letter-spacing:0;font-weight:700}
+.pf-ticket.usato{background:color-mix(in srgb,var(--inchiostro) 6%,var(--carta));box-shadow:none}
+.pf-ticket.usato .pf-icona,.pf-ticket.usato .pf-cosa{filter:grayscale(1);opacity:.6}
+.pf-annulla{margin-top:.3rem;padding:0}
+.pf-vuoto{color:var(--tenue);font-style:italic}

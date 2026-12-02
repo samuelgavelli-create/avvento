@@ -26,7 +26,7 @@ const PER = C.per || '';
 const ID = C.id || location.pathname.replace(/index\.html$/, '');
 const HA25 = !!GIORNI[25];
 const N = HA25 ? 25 : 24;
-const GIOCHI = new Set(['quiz', 'memory', 'indovinello']);
+const GIOCHI = new Set(['quiz', 'memory', 'indovinello', 'grattaevinci']);
 
 /* ---------- utilità ---------- */
 function h(tag, props, ...figli) {
@@ -140,6 +140,7 @@ if (C.colori) for (const [k, v] of Object.entries(C.colori)) radice.style.setPro
 if (PER) document.title = `${C.sopra || "Il calendario dell'Avvento di"} ${PER}`;
 
 /* ---------- icone ---------- */
+const SVG_SPRITZ = '<svg viewBox="0 0 48 64" aria-hidden="true"><path d="M33 6 26 30" stroke="#2E7D5B" stroke-width="2.6" stroke-linecap="round"/><path d="M9 14h30c0 13-6 21-15 21S9 27 9 14z" fill="#FFF" fill-opacity=".55" stroke="#9A8F86" stroke-width="1.6"/><path d="M10.4 20h27.2c-1.4 8.2-6.4 13.4-13.6 13.4S11.8 28.2 10.4 20z" fill="#F26A1B"/><path d="M12 21h24c-.6 2-1.5 3.6-2.6 5H14.6c-1.1-1.4-2-3-2.6-5z" fill="#FF9A4D" opacity=".7"/><rect x="15" y="22" width="6" height="6" rx="1.2" fill="#fff" opacity=".55"/><rect x="25" y="24" width="5.5" height="5.5" rx="1.2" fill="#fff" opacity=".45"/><circle cx="36" cy="14" r="7" fill="#FFB547" stroke="#E8761C" stroke-width="1.6"/><path d="M36 7v14M29 14h14M31 9l10 10M41 9 31 19" stroke="#FFE3A6" stroke-width="1"/><path d="M24 35v19" stroke="#9A8F86" stroke-width="2.2"/><ellipse cx="24" cy="56" rx="10" ry="2.6" fill="#9A8F86"/></svg>';
 const SVG = {
   suonoSi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
   suonoNo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9.5l5 5M22 9.5l-5 5"/></svg>',
@@ -156,8 +157,8 @@ const MOTIVI = [
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M12 5.5L9.8 3.3M12 5.5l2.2-2.2M12 18.5l-2.2 2.2M12 18.5l2.2 2.2"/></svg>',
   '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 13c-2-4-6-5-9-4 1 1 1 3 0 4 2 0 3 1 3 3 1-1 3-1 4 0 0-1 1-2 2-3zM12 13c2-4 6-5 9-4-1 1-1 3 0 4-2 0-3 1-3 3-1-1-3-1-4 0 0-1-1-2-2-3z"/><circle cx="10.4" cy="12.2" r="1.7"/><circle cx="13.6" cy="12.2" r="1.7"/><circle cx="12" cy="9.8" r="1.7"/></svg>'
 ];
-const ICONE = { frase: '✨', lettera: '💌', foto: '📷', buono: '🎟️', uscita: '📍', quiz: '❓', memory: '🃏', indovinello: '🔍', audio: '🎧', video: '🎬', musica: '🎵' };
-const TITOLI = { frase: 'Un pensiero per te', lettera: 'Una lettera per te', foto: 'Un ricordo', buono: 'Un buono tutto per te', uscita: 'Si esce!', quiz: 'Quiz', memory: 'Memory', indovinello: 'Indovinello', audio: 'Ascolta', video: 'Guarda', musica: 'Una canzone per te' };
+const ICONE = { frase: '✨', lettera: '💌', foto: '📷', buono: '🎟️', grattaevinci: '🍹', uscita: '📍', quiz: '❓', memory: '🃏', indovinello: '🔍', audio: '🎧', video: '🎬', musica: '🎵' };
+const TITOLI = { frase: 'Un pensiero per te', lettera: 'Una lettera per te', foto: 'Un ricordo', buono: 'Un buono tutto per te', grattaevinci: 'Gratta e vinci', uscita: 'Si esce!', quiz: 'Quiz', memory: 'Memory', indovinello: 'Indovinello', audio: 'Ascolta', video: 'Guarda', musica: 'Una canzone per te' };
 
 /* ---------- suoni (sintetizzati, nessun file) ---------- */
 const Suono = (() => {
@@ -324,10 +325,11 @@ const app = h('main', { class: 'app' });
 const statoEl = h('p', { class: 'stato', 'aria-live': 'polite' });
 const sottoEl = h('p', { class: 'sotto' });
 const btnSuono = h('button', { class: 'btn-icona', type: 'button' });
+const btnPortafoglio = h('button', { class: 'btn-icona pf-btn', type: 'button', 'aria-label': 'Portafoglio: i tuoi buoni e biglietti', html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5h14.5A1.5 1.5 0 0 1 20 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z"/><path d="M4 7.5 15.5 4.2a1 1 0 0 1 1.3 1V7.5"/><path d="M16 12.5h4v3.5h-4a1.75 1.75 0 0 1 0-3.5z"/></svg><span class="pf-conto" hidden></span>' });
 const btnCodici = Object.keys(CODICI).length ? h('button', { class: 'btn-icona', type: 'button', 'aria-label': 'Ho un codice segreto', html: SVG.chiave }) : null;
 const testata = h('header', { class: 'testata' },
   h('div', null, h('p', { class: 'per' }, C.sopra || "Il calendario dell'Avvento di"), h('h1', { class: 'nome' }, PER), statoEl, sottoEl),
-  h('div', { class: 'comandi' }, btnSuono, btnCodici));
+  h('div', { class: 'comandi' }, btnPortafoglio, btnSuono, btnCodici));
 const tavola = h('div', { class: 'tavola' + (HA25 ? ' con-natale' : '') });
 const wrap = h('div', { class: 'tavola-wrap' }, tavola);
 const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -396,6 +398,7 @@ function aggiornaPorte() {
     el.querySelector('.icona').textContent = iconaDi(g);
     el.setAttribute('aria-label', `Casella ${g}` + (ap ? ', già aperta' : apribile(g) ? '' : ', non ancora'));
   }
+  if (typeof aggiornaPortafoglio === 'function') try { aggiornaPortafoglio(); } catch (e) { /* prima dell'avvio */ }
 }
 
 function aggiornaStato() {
@@ -744,6 +747,68 @@ const RENDER = {
     });
   },
 
+  /* Gratta e vinci lungo. Regole: 3 numeri uguali → premio in euro,
+     3 spritz → Spritz al bar. vince: "spritz" | "euro" | (niente = perdente).
+     Il perdente ha qualche coppia e 2 spritz, mai un tris.
+     La disposizione dipende dalla casella: resta uguale a ogni apertura. */
+  grattaevinci(d, x) {
+    let seme = parseInt(impronta(ID + '|' + x.chiave + '|' + (d.seme || '')), 16) || 1;
+    const caso = () => { seme ^= seme << 13; seme ^= seme >>> 17; seme ^= seme << 5; return (seme >>> 0) / 4294967296; };
+    const mescolaS = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(caso() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const vince = d.vince === true ? 'spritz' : d.vince || null;
+    const tot = Math.max(12, Math.min(28, d.celle || 20));
+    const euro = (d.euro || '10 €').replace(/ /g, '\u00a0');
+    const pool = mescolaS(Array.from({ length: 40 }, (_, i) => i + 1));
+    const valori = [];
+    const nSpritz = vince === 'spritz' ? 3 : 2;
+    for (let i = 0; i < nSpritz; i++) valori.push('S');
+    if (vince === 'euro') { const n = pool.pop(); valori.push(n, n, n); }
+    for (let i = 0, coppie = d.coppie ?? 3; i < coppie && valori.length + 2 <= tot; i++) { const n = pool.pop(); valori.push(n, n); }
+    while (valori.length < tot) valori.push(pool.pop());
+    mescolaS(valori);
+    const simbolo = d.simbolo || SVG_SPRITZ;
+    const tris = vince === 'euro' ? valori.find(v => v !== 'S' && valori.filter(w => w === v).length === 3) : null;
+    const celle = valori.map(v => v === 'S'
+      ? h('div', { class: 'gv-cella gv-sim' + (vince === 'spritz' ? ' gv-win' : '') }, h('span', { class: 'gv-icona', html: simbolo }), h('small', null, 'SPRITZ'))
+      : h('div', { class: 'gv-cella' + (v === tris ? ' gv-win' : '') }, h('b', null, String(v))));
+    const area = h('div', { class: 'gv-area' }, h('div', { class: 'gv-griglia' }, celle));
+    const esito = h('div', { class: 'gv-esito', hidden: true });
+    const serie = 'N. ' + String(Math.floor(caso() * 900000) + 100000).replace(/(\d{3})(\d{3})/, '$1 $2');
+    const regola = (ico, testo, premio) => h('div', { class: 'gv-regola' }, ico, h('p', null, testo, h('strong', null, premio)));
+    const biglietto = h('div', { class: 'gv' },
+      h('div', { class: 'gv-testa' },
+        h('span', { class: 'gv-sole', 'aria-hidden': 'true' }),
+        h('p', { class: 'gv-marchio' }, d.nome || 'Spritz per Sempre'),
+        h('p', { class: 'gv-motto' }, d.motto || 'Il gratta e vinci dell\'aperitivo')),
+      h('div', { class: 'gv-regole' },
+        regola(h('span', { class: 'gv-tris', 'aria-hidden': 'true' }, '7 7 7'), 'Trova 3 numeri uguali e vinci ', euro),
+        regola(h('span', { class: 'gv-icona', html: simbolo }), 'Trova 3 spritz e vinci ', 'uno Spritz al bar')),
+      h('p', { class: 'gv-etichetta' }, 'I tuoi numeri'),
+      area, esito,
+      h('div', { class: 'gv-piede' }, h('span', null, serie), h('span', null, d.costo || 'Costo: 1 bacio'), h('span', { class: 'gv-barre', 'aria-hidden': 'true' })));
+    x.el.append(biglietto);
+    const mostraEsito = festa => {
+      esito.hidden = false;
+      if (vince) {
+        biglietto.classList.add('vinto');
+        const t = vince === 'euro' ? `Tre ${tris} uguali: hai vinto ${euro}! 💶` : 'Hai trovato 3 spritz! 🥂';
+        esito.replaceChildren(h('p', { class: 'gv-timbro vinto' }, d.timbroVinto || 'VINCENTE'), h('p', null, d.testoVinto || t));
+        if (festa) { const r = area.getBoundingClientRect(); FX.coriandoli(r.left + r.width / 2, r.top + r.height / 3, { n: 60 }); }
+      } else {
+        esito.replaceChildren(h('p', { class: 'gv-timbro' }, d.timbroPerso || 'NON VINCENTE'), h('p', null, d.testoPerso || 'Niente tris e solo 2 spritz… ritenta, sarai più fortunata 😉'));
+        if (festa) { Suono.errore(); biglietto.animate(SCUOTI, 400); }
+      }
+    };
+    if (memoria.ha('grattati', x.chiave)) { mostraEsito(false); x.fine(); return; }
+    /* niente scorciatoie: si scopre solo grattando quasi tutta l'area */
+    const hint = h('p', { class: 'suggerimento' }, 'Gratta tutti i numeri con il dito, fino all\'ultimo');
+    const cv = h('canvas', { class: 'gratta gv-copri', 'aria-label': 'Area da grattare' });
+    area.append(cv);
+    x.el.append(hint);
+    const finito = () => { memoria.aggiungi('grattati', x.chiave); hint.remove(); setTimeout(() => { mostraEsito(true); x.fine(); }, 450); };
+    x.hooks.push(() => { grattaECopri(cv, area, finito, 0.9, [[0, '#8E949B'], [0.3, '#E6E9EC'], [0.5, '#B4BAC1'], [0.72, '#EEF0F2'], [1, '#8E949B']]); });
+  },
+
   uscita(d, x) {
     const voci = [['Quando', d.quando], ['Dove', d.dove], ['Ritrovo', d.ritrovo]].filter(v => v[1]);
     const corpoB = h('div', { class: 'b-corpo' },
@@ -831,16 +896,6 @@ const RENDER = {
       area.append(...[tot > 1 ? h('p', { class: 'q-punteggio' }, `${punti} su ${tot}`) : null].filter(Boolean), h('p', { class: 'q-esito', style: tot > 1 ? null : { fontSize: '2rem' } }, frase));
       const soglia = d.premio ? (d.soglia || tot) : (d.soglia || 0);
       if (punti >= soglia) {
-        if (d.premio) {
-          /* premio: una foto (o più) che si "sviluppa" solo se risponde bene */
-          const p = typeof d.premio === 'string' ? { foto: [{ src: d.premio }] } : d.premio;
-          const box = h('div', { class: 'q-premio' }, p.titolo ? h('p', { class: 'q-numero' }, p.titolo) : null);
-          const sub = { el: box, hooks: [], chiave: x.chiave + '-premio', fine() {} };
-          RENDER.foto({ foto: p.foto || [{ src: p.src, didascalia: p.didascalia, posizione: p.posizione }], testo: p.testo, salva: p.salva }, sub);
-          area.append(box);
-          box.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 500, easing: 'ease-out' });
-          setTimeout(() => sub.hooks.forEach(f => f()), RIDOTTO ? 1 : 250);
-        }
         x.fine();
       } else area.append(h('p', null, d.premio ? (tot > 1 ? `Per il premio ne servono almeno ${soglia}.` : 'Riprova: c\'è un premio se indovini 🎁') : `Per il premio ne servono almeno ${soglia}.`), h('button', { class: 'btn', type: 'button', onclick: () => { i = 0; punti = 0; [...prog.children].forEach(p => { p.className = 'q-punto'; }); mostra(); } }, 'Riprova'));
     }
@@ -954,13 +1009,13 @@ const RENDER = {
   }
 };
 
-function grattaECopri(cv, box, fatto) {
+function grattaECopri(cv, box, fatto, soglia = 0.52, colori = null) {
   const r = box.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
   cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
   const c = cv.getContext('2d', { willReadFrequently: true });
   c.scale(dpr, dpr);
   const g = c.createLinearGradient(0, 0, r.width, r.height);
-  [[0, 'oro-3'], [0.32, 'oro-1'], [0.5, 'oro-2'], [0.7, 'oro-1'], [1, 'oro-3']].forEach(([o, v]) => g.addColorStop(o, varCss(v)));
+  (colori || [[0, varCss('oro-3')], [0.32, varCss('oro-1')], [0.5, varCss('oro-2')], [0.7, varCss('oro-1')], [1, varCss('oro-3')]]).forEach(([o, v]) => g.addColorStop(o, v));
   c.fillStyle = g; c.fillRect(0, 0, r.width, r.height);
   c.fillStyle = 'rgba(255,255,255,.22)';
   for (let y = 9, k = 0; y < r.height; y += 20, k++) for (let xx = (k % 2) * 10 + 6; xx < r.width; xx += 20) { c.beginPath(); c.arc(xx, y, 1.6, 0, 6.283); c.fill(); }
@@ -982,7 +1037,7 @@ function grattaECopri(cv, box, fatto) {
     const dati = c.getImageData(0, 0, cv.width, cv.height).data;
     let vuoti = 0, tot = 0;
     for (let i = 3; i < dati.length; i += 4 * 23) { tot++; if (dati[i] < 30) vuoti++; }
-    if (vuoti / tot > 0.52) svela();
+    if (vuoti / tot > soglia) svela();
   }
   function gratta(a, b) { c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); if (++contatore % 7 === 0) { Suono.grattino(); controlla(); } }
   cv.addEventListener('pointerdown', e => { giu = true; ultimo = pos(e); try { cv.setPointerCapture(e.pointerId); } catch (er) { /* niente */ } gratta(ultimo, [ultimo[0] + 0.1, ultimo[1]]); });
@@ -1053,6 +1108,83 @@ function chiudiFoglio(daStoria) {
   foglio.classList.remove('aperto'); velo.classList.remove('attivo');
   if (!daStoria && history.state && history.state.avvento) history.back();
 }
+
+/* ---------- portafoglio: tutti i buoni e i biglietti trovati ---------- */
+const TIPI_TICKET = new Set(['buono', 'uscita']);
+function ticketTrovati() {
+  const out = [];
+  const visita = (d, chiave, g) => {
+    if (!d) return;
+    if (Array.isArray(d)) d = { blocchi: d };
+    if (d.blocchi) { d.blocchi.forEach((b, i) => visita(b, `${chiave}.${i}`, g)); return; }
+    const tipo = d.tipo || 'frase';
+    if (TIPI_TICKET.has(tipo) && d.portafoglio !== false) out.push({ d, chiave, g, tipo });
+    if (d.premio && typeof d.premio === 'object') {
+      const libero = !GIOCHI.has(tipo) && !['buono', 'uscita', 'lettera'].includes(tipo);
+      if (libero || tuttoAperto || memoria.ha('completati', chiave)) visita(d.premio, chiave + ':p', g);
+    }
+  };
+  for (let g = 1; g <= N; g++) if (aperti.has(g) || tuttoAperto) visita(GIORNI[g], 'g' + g, g);
+  return out;
+}
+const haTicket = (() => { const cerca = d => !!d && (Array.isArray(d) ? d.some(cerca) : (d.blocchi ? d.blocchi.some(cerca) : TIPI_TICKET.has(d.tipo || 'frase') || cerca(d.premio))); return Object.values(GIORNI).some(cerca); })();
+function quandoUsato(t) {
+  const u = memoria.get('usati', {});
+  if (u[t.chiave]) return u[t.chiave];
+  const f = t.tipo === 'uscita' && (t.d.fine || t.d.inizio);
+  if (f && adesso() > parseData(f)) return parseData(f).toISOString();
+  return null;
+}
+function aggiornaPortafoglio() {
+  btnPortafoglio.hidden = !haTicket;
+  const n = ticketTrovati().filter(t => !quandoUsato(t)).length;
+  const b = btnPortafoglio.querySelector('.pf-conto');
+  b.hidden = !n; b.textContent = n;
+}
+function apriPortafoglio() {
+  Suono.tick();
+  const appena = new Set();
+  const corpoP = h('div', { class: 'pf' });
+  const usa = (t, annulla) => {
+    const u = memoria.get('usati', {});
+    if (annulla) { delete u[t.chiave]; appena.delete(t.chiave); } else { u[t.chiave] = new Date().toISOString(); appena.add(t.chiave); Suono.timbro(); vibra(30); }
+    memoria.set('usati', u); disegna(); aggiornaPortafoglio();
+  };
+  const carta = t => {
+    const d = t.d, usato = quandoUsato(t);
+    const righe = (t.tipo === 'uscita' ? [d.quando, d.dove] : [d.validita]).filter(Boolean);
+    let azione;
+    if (!usato) {
+      azione = h('button', { class: 'btn pf-usa', type: 'button' }, 'Usa');
+      let conferma = false, timer = 0;
+      azione.addEventListener('click', () => {
+        if (!conferma) { conferma = true; azione.textContent = 'Sicura?'; timer = setTimeout(() => { conferma = false; azione.textContent = 'Usa'; }, 3000); return; }
+        clearTimeout(timer); usa(t);
+      });
+    } else azione = h('span', { class: 'pf-timbro' }, 'USATO', h('small', null, dataBreve(usato)));
+    return h('div', { class: 'pf-ticket' + (usato ? ' usato' : '') },
+      h('span', { class: 'pf-icona', 'aria-hidden': 'true' }, d.icona || ICONE[t.tipo]),
+      h('div', { class: 'pf-testo' },
+        h('p', { class: 'pf-sopra' }, d.sopra || (t.tipo === 'buono' ? 'Vale per' : 'Si esce insieme')),
+        h('p', { class: 'pf-cosa' }, d.cosa || 'Una sorpresa'),
+        righe.map(r => h('p', { class: 'pf-riga' }, r)),
+        appena.has(t.chiave) ? h('button', { class: 'btn-testo pf-annulla', type: 'button', onclick: () => usa(t, true) }, 'Annulla') : null),
+      h('div', { class: 'pf-lato' }, h('span', { class: 'pf-num' }, 'Casella ' + t.g), azione));
+  };
+  function disegna() {
+    const tutti = ticketTrovati();
+    const daUsare = tutti.filter(t => !quandoUsato(t)), usati = tutti.filter(t => quandoUsato(t));
+    usati.sort((a, b) => quandoUsato(b).localeCompare(quandoUsato(a)));
+    corpoP.replaceChildren(...[
+      !tutti.length ? h('p', { class: 'pf-vuoto' }, 'Ancora vuoto: i buoni e i biglietti che trovi nelle caselle finiscono qui.') : null,
+      daUsare.length ? h('h3', { class: 'pf-titolo' }, `Da usare (${daUsare.length})`) : null, daUsare.map(carta),
+      usati.length ? h('h3', { class: 'pf-titolo' }, `Usati (${usati.length})`) : null, usati.map(carta)].flat().filter(Boolean));
+  }
+  disegna();
+  apriFoglio(h('h2', null, 'Portafoglio'), h('p', { class: 'pf-intro' }, C.testoPortafoglio || 'I tuoi buoni e biglietti. Usali quando vuoi: tocca «Usa» e mostralo.'), corpoP,
+    h('div', { class: 'btn-riga' }, h('button', { class: 'btn secondario', type: 'button', onclick: () => chiudiFoglio() }, 'Chiudi')));
+}
+btnPortafoglio.addEventListener('click', apriPortafoglio);
 
 const normCodice = s => String(s).toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z0-9]/g, '');
 function apriCodici() {
