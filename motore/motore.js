@@ -1131,7 +1131,7 @@ const haTicket = (() => { const cerca = d => !!d && (Array.isArray(d) ? d.some(c
 function quandoUsato(t) {
   const u = memoria.get('usati', {});
   if (u[t.chiave]) return u[t.chiave];
-  const f = t.tipo === 'uscita' && (t.d.fine || t.d.inizio);
+  const f = t.tipo === 'uscita' && t.d.autoUsato !== false && (t.d.fine || t.d.inizio);
   if (f && adesso() > parseData(f)) return parseData(f).toISOString();
   return null;
 }
