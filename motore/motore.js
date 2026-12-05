@@ -325,11 +325,12 @@ const app = h('main', { class: 'app' });
 const statoEl = h('p', { class: 'stato', 'aria-live': 'polite' });
 const sottoEl = h('p', { class: 'sotto' });
 const btnSuono = h('button', { class: 'btn-icona', type: 'button' });
+const btnGalleria = h('button', { class: 'btn-icona pf-btn', type: 'button', 'aria-label': 'Galleria: le foto che hai trovato', html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4.5 3.5 3 3-2.5L20 17"/></svg><span class="pf-conto" hidden></span>' });
 const btnPortafoglio = h('button', { class: 'btn-icona pf-btn', type: 'button', 'aria-label': 'Portafoglio: i tuoi buoni e biglietti', html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5h14.5A1.5 1.5 0 0 1 20 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z"/><path d="M4 7.5 15.5 4.2a1 1 0 0 1 1.3 1V7.5"/><path d="M16 12.5h4v3.5h-4a1.75 1.75 0 0 1 0-3.5z"/></svg><span class="pf-conto" hidden></span>' });
 const btnCodici = Object.keys(CODICI).length ? h('button', { class: 'btn-icona', type: 'button', 'aria-label': 'Ho un codice segreto', html: SVG.chiave }) : null;
 const testata = h('header', { class: 'testata' },
   h('div', null, h('p', { class: 'per' }, C.sopra || "Il calendario dell'Avvento di"), h('h1', { class: 'nome' }, PER), statoEl, sottoEl),
-  h('div', { class: 'comandi' }, btnPortafoglio, btnSuono, btnCodici));
+  h('div', { class: 'comandi' }, btnGalleria, btnPortafoglio, btnSuono, btnCodici));
 const tavola = h('div', { class: 'tavola' + (HA25 ? ' con-natale' : '') });
 const wrap = h('div', { class: 'tavola-wrap' }, tavola);
 const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -926,7 +927,14 @@ const RENDER = {
             const r = b2.getBoundingClientRect(); FX.scintille(r.left + r.width / 2, r.top + r.height / 2, 12);
             trovate++; girate = []; blocco = false;
             info.textContent = `Coppie trovate: ${trovate} di ${simboli.length}`;
-            if (trovate === simboli.length) { info.textContent = `Fatto in ${mosse} mosse!`; x.fine(); }
+            if (trovate === simboli.length) {
+              info.textContent = `Fatto in ${mosse} mosse!`; x.fine();
+              if (d.galleria !== false && simboli.some(immagine)) {
+                x.el.append(h('p', { class: 'suggerimento' }, 'Le foto ora sono nella tua Galleria 📸'),
+                  h('div', { class: 'btn-riga' }, h('button', { class: 'btn secondario', type: 'button', onclick: () => apriGalleria() }, 'Apri la Galleria')));
+                aggiornaPortafoglio();
+              }
+            }
           }, 380);
         } else {
           setTimeout(() => { [b1, b2].forEach(bb => { bb.classList.remove('girata'); bb.setAttribute('aria-label', 'Carta coperta'); }); girate = []; blocco = false; }, 900);
@@ -1052,7 +1060,7 @@ function grattaECopri(cv, box, fatto, soglia = 0.52, colori = null) {
 function bottoneGalleria(foto, chiave) {
   const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const n = foto.length;
-  const etichetta = n > 1 ? 'Aggiungi alla galleria' : 'Salva nella galleria';
+  const etichetta = n > 1 ? 'Aggiungi alla galleria' : 'Salva sul telefono';
   const btn = h('button', { class: 'btn secondario', type: 'button' }, etichetta);
   const nota = h('p', { class: 'suggerimento' }, ios ? `Poi tocca «Salva ${n > 1 ? n + ' immagini' : 'immagine'}»` : '');
   nota.hidden = true;
@@ -1136,6 +1144,7 @@ function quandoUsato(t) {
   return null;
 }
 function aggiornaPortafoglio() {
+  try { aggiornaGalleria(); } catch (e) { /* ignora */ }
   btnPortafoglio.hidden = !haTicket;
   const n = ticketTrovati().filter(t => !quandoUsato(t)).length;
   const b = btnPortafoglio.querySelector('.pf-conto');
@@ -1185,6 +1194,63 @@ function apriPortafoglio() {
     h('div', { class: 'btn-riga' }, h('button', { class: 'btn secondario', type: 'button', onclick: () => chiudiFoglio() }, 'Chiudi')));
 }
 btnPortafoglio.addEventListener('click', apriPortafoglio);
+
+/* ---------- galleria: tutte le foto trovate (polaroid, premi, memory risolti) ---------- */
+const eImmagine = s => typeof s === 'string' && (/\.(jpe?g|png|webp|gif|avif)$/i.test(s) || /^data:image/.test(s));
+function fotoTrovate() {
+  const out = [], visti = new Set();
+  const metti = (f, g) => { if (f && f.src && !visti.has(f.src)) { visti.add(f.src); out.push({ ...f, g }); } };
+  const visita = (d, chiave, g) => {
+    if (!d) return;
+    if (Array.isArray(d)) d = { blocchi: d };
+    if (d.blocchi) { d.blocchi.forEach((b, i) => visita(b, `${chiave}.${i}`, g)); return; }
+    const tipo = d.tipo || 'frase';
+    const fatto = tuttoAperto || memoria.ha('completati', chiave);
+    if (d.galleria !== false) {
+      if (tipo === 'foto') (d.foto || [{ src: d.src, didascalia: d.didascalia }]).forEach(f => metti(f, g));
+      if (tipo === 'memory' && fatto) (d.coppie || []).forEach((c, i) => eImmagine(c) && metti({ src: c, didascalia: (d.didascalie || [])[i] }, g));
+    }
+    if (d.premio && typeof d.premio === 'object') {
+      const libero = !GIOCHI.has(tipo) && !['buono', 'uscita', 'lettera'].includes(tipo);
+      if (libero || fatto) visita(d.premio, chiave + ':p', g);
+    }
+  };
+  for (let g = 1; g <= N; g++) if (aperti.has(g) || tuttoAperto) visita(GIORNI[g], 'g' + g, g);
+  return out;
+}
+const haFoto = (() => { const cerca = d => !!d && (Array.isArray(d) ? d.some(cerca) : d.blocchi ? d.blocchi.some(cerca) : d.tipo === 'foto' || (d.tipo === 'memory' && (d.coppie || []).some(eImmagine)) || cerca(d.premio)); return Object.values(GIORNI).some(cerca); })();
+function aggiornaGalleria() {
+  btnGalleria.hidden = !haFoto;
+  const n = fotoTrovate().length, b = btnGalleria.querySelector('.pf-conto');
+  b.hidden = !n; b.textContent = n;
+}
+function apriGalleria(da = -1) {
+  Suono.tick();
+  const tutte = fotoTrovate();
+  const corpoG = h('div', { class: 'gl' });
+  const griglia = () => {
+    corpoG.replaceChildren(...[
+      tutte.length ? null : h('p', { class: 'pf-vuoto' }, 'Ancora vuota: le foto che trovi nelle caselle finiscono qui.'),
+      h('div', { class: 'gl-griglia' }, tutte.map((f, i) => h('button', { class: 'gl-mini', type: 'button', 'aria-label': f.didascalia || 'Foto', onclick: () => grande(i) },
+        h('img', { src: f.src, alt: '', loading: 'lazy', decoding: 'async' }))))
+    ].filter(Boolean));
+  };
+  const grande = i => {
+    const f = tutte[i];
+    const prec = h('button', { class: 'btn-icona', type: 'button', 'aria-label': 'Foto precedente', onclick: () => grande(i - 1) }, '‹');
+    const succ = h('button', { class: 'btn-icona', type: 'button', 'aria-label': 'Foto successiva', onclick: () => grande(i + 1) }, '›');
+    prec.disabled = i === 0; succ.disabled = i === tutte.length - 1;
+    corpoG.replaceChildren(
+      h('figure', { class: 'gl-grande' }, h('img', { src: f.src, alt: f.didascalia || 'Foto' }), f.didascalia ? h('figcaption', null, f.didascalia) : null),
+      h('div', { class: 'gl-nav' }, prec, h('span', null, `${i + 1} di ${tutte.length}`), succ),
+      bottoneGalleria([f], 'gal-' + i),
+      h('div', { class: 'btn-riga' }, h('button', { class: 'btn-testo', type: 'button', onclick: griglia }, 'Tutte le foto')));
+  };
+  if (da >= 0 && tutte[da]) grande(da); else griglia();
+  apriFoglio(h('h2', null, 'Galleria'), h('p', { class: 'pf-intro' }, C.testoGalleria || `Le nostre foto: ${tutte.length}. Toccane una per vederla grande e salvarla.`), corpoG,
+    h('div', { class: 'btn-riga' }, h('button', { class: 'btn secondario', type: 'button', onclick: () => chiudiFoglio() }, 'Chiudi')));
+}
+btnGalleria.addEventListener('click', () => apriGalleria());
 
 const normCodice = s => String(s).toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z0-9]/g, '');
 function apriCodici() {

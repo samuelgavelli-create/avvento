@@ -517,3 +517,15 @@ body.con-barra .foglio{padding-bottom:calc(5rem + env(safe-area-inset-bottom))}
 .pf-ticket.usato .pf-icona,.pf-ticket.usato .pf-cosa{filter:grayscale(1);opacity:.6}
 .pf-annulla{margin-top:.3rem;padding:0}
 .pf-vuoto{color:var(--tenue);font-style:italic}
+
+/* ---------- galleria ---------- */
+.gl-griglia{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.gl-mini{padding:0;border:0;border-radius:8px;overflow:hidden;aspect-ratio:1;background:color-mix(in srgb,var(--inchiostro) 8%,transparent);cursor:pointer}
+.gl-mini img{display:block;width:100%;height:100%;object-fit:cover}
+.gl-mini:focus-visible{outline:3px solid var(--accento);outline-offset:2px}
+.gl-grande{margin:0;text-align:center}
+.gl-grande img{display:block;max-width:100%;max-height:58vh;max-height:58dvh;margin:0 auto;border-radius:10px;box-shadow:0 10px 24px -14px rgba(0,0,0,.5)}
+.gl-grande figcaption{margin-top:.5rem;font:700 1.15rem/1.2 var(--f-mano);color:var(--tenue)}
+.gl-nav{display:flex;align-items:center;justify-content:center;gap:1rem;margin:.6rem 0 .2rem;font-size:.85rem;color:var(--tenue)}
+.gl-nav .btn-icona{font-size:1.4rem;line-height:1}
+.gl-nav .btn-icona:disabled{opacity:.3}
