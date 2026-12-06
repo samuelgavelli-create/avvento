@@ -529,3 +529,34 @@ body.con-barra .foglio{padding-bottom:calc(5rem + env(safe-area-inset-bottom))}
 .gl-nav{display:flex;align-items:center;justify-content:center;gap:1rem;margin:.6rem 0 .2rem;font-size:.85rem;color:var(--tenue)}
 .gl-nav .btn-icona{font-size:1.4rem;line-height:1}
 .gl-nav .btn-icona:disabled{opacity:.3}
+
+/* ---------- impiccato del biscotto ---------- */
+.gb-box{width:min(62vw,210px);margin:.2rem auto 0}
+.gb-box svg{display:block;width:100%;height:auto;overflow:visible}
+.gb-parte{transform-box:fill-box;transform-origin:center}
+.gb-parte.mangiato{display:none}
+.gb-morso{opacity:0}
+.senza-testa .gb-morso{opacity:1}
+.gb-box.salvo svg{animation:gb-balla .9s ease-in-out 2}
+@keyframes gb-balla{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+.gb-indizio{margin:.6rem 0 0;text-align:center;font:700 1.1rem/1.2 var(--f-mano);color:var(--tenue)}
+.gb-frase{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem 1rem;margin:.9rem 0 .2rem}
+.gb-parola{display:flex;gap:3px}
+.gb-lettera{display:grid;place-items:center;width:1.45rem;height:2rem;border-bottom:2.5px solid var(--accento);font:800 1.2rem/1 var(--f-testo);color:var(--inchiostro)}
+.gb-lettera.vista{animation:gb-gira .35s ease-out}
+@keyframes gb-gira{from{transform:rotateX(90deg)}}
+.gb-stato{min-height:1.4em;margin:.5rem 0;text-align:center;font-weight:700;color:var(--tenue)}
+.gb-stato.ok{color:var(--accento);font:700 1.35rem/1.2 var(--f-mano)}
+.gb-stato.no{color:var(--accento)}
+.gb-tastiera{display:grid;gap:6px;margin-top:.3rem}
+.gb-riga{display:flex;justify-content:center;gap:5px}
+.gb-tasto{flex:0 1 2.4rem;min-width:0;height:44px;padding:0;border:0;border-radius:8px;cursor:pointer;
+  background:color-mix(in srgb,var(--inchiostro) 9%,var(--carta));color:var(--inchiostro);font:700 1rem/1 var(--f-testo);
+  box-shadow:0 2px 0 color-mix(in srgb,var(--inchiostro) 18%,transparent)}
+.gb-tasto:active{transform:translateY(1px);box-shadow:none}
+.gb-tasto:disabled{cursor:default;box-shadow:none}
+.gb-tasto.si{background:#2E9E5B;color:#fff}
+.gb-tasto.no{background:transparent;color:color-mix(in srgb,var(--inchiostro) 30%,transparent);text-decoration:line-through}
+.gb-tasto:focus-visible{outline:3px solid var(--accento);outline-offset:1px}
+.gb-briciola{position:fixed;z-index:60;width:7px;height:6px;margin:-3px;border-radius:40% 60% 50% 45%;background:#B8702F;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.gb-box.salvo svg,.gb-lettera.vista{animation:none}}

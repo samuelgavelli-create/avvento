@@ -26,7 +26,7 @@ const PER = C.per || '';
 const ID = C.id || location.pathname.replace(/index\.html$/, '');
 const HA25 = !!GIORNI[25];
 const N = HA25 ? 25 : 24;
-const GIOCHI = new Set(['quiz', 'memory', 'indovinello', 'grattaevinci']);
+const GIOCHI = new Set(['quiz', 'memory', 'indovinello', 'grattaevinci', 'impiccato']);
 
 /* ---------- utilità ---------- */
 function h(tag, props, ...figli) {
@@ -141,6 +141,21 @@ if (PER) document.title = `${C.sopra || "Il calendario dell'Avvento di"} ${PER}`
 
 /* ---------- icone ---------- */
 const SVG_SPRITZ = '<svg viewBox="0 0 48 64" aria-hidden="true"><path d="M33 6 26 30" stroke="#2E7D5B" stroke-width="2.6" stroke-linecap="round"/><path d="M9 14h30c0 13-6 21-15 21S9 27 9 14z" fill="#FFF" fill-opacity=".55" stroke="#9A8F86" stroke-width="1.6"/><path d="M10.4 20h27.2c-1.4 8.2-6.4 13.4-13.6 13.4S11.8 28.2 10.4 20z" fill="#F26A1B"/><path d="M12 21h24c-.6 2-1.5 3.6-2.6 5H14.6c-1.1-1.4-2-3-2.6-5z" fill="#FF9A4D" opacity=".7"/><rect x="15" y="22" width="6" height="6" rx="1.2" fill="#fff" opacity=".55"/><rect x="25" y="24" width="5.5" height="5.5" rx="1.2" fill="#fff" opacity=".45"/><circle cx="36" cy="14" r="7" fill="#FFB547" stroke="#E8761C" stroke-width="1.6"/><path d="M36 7v14M29 14h14M31 9l10 10M41 9 31 19" stroke="#FFE3A6" stroke-width="1"/><path d="M24 35v19" stroke="#9A8F86" stroke-width="2.2"/><ellipse cx="24" cy="56" rx="10" ry="2.6" fill="#9A8F86"/></svg>';
+const SVG_BISCOTTO = '<svg viewBox="0 0 200 236" role="img" aria-label="Omino di pan di zenzero"><defs><radialGradient id="gb-c" cx=".45" cy=".35" r=".8"><stop offset="0" stop-color="#D98E4A"/><stop offset="1" stop-color="#A9622B"/></radialGradient></defs>'
+  + '<ellipse cx="100" cy="226" rx="62" ry="7" fill="#000" opacity=".12"/>'
+  + '<g id="gamba-sx" class="gb-parte"><line x1="86" y1="150" x2="64" y2="206" stroke="#8C4D1E" stroke-width="34" stroke-linecap="round"/><line x1="86" y1="150" x2="64" y2="206" stroke="url(#gb-c)" stroke-width="28" stroke-linecap="round"/><path d="M54 196q10 6 20 2" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-dasharray="0 6.5"/><path d="M55 190q10 5 20 1" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></g>'
+  + '<g id="gamba-dx" class="gb-parte"><line x1="114" y1="150" x2="136" y2="206" stroke="#8C4D1E" stroke-width="34" stroke-linecap="round"/><line x1="114" y1="150" x2="136" y2="206" stroke="url(#gb-c)" stroke-width="28" stroke-linecap="round"/><path d="M125 191q10 4 20-1" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></g>'
+  + '<g id="braccio-sx" class="gb-parte"><line x1="78" y1="98" x2="26" y2="118" stroke="#8C4D1E" stroke-width="32" stroke-linecap="round"/><line x1="78" y1="98" x2="26" y2="118" stroke="url(#gb-c)" stroke-width="26" stroke-linecap="round"/><path d="M33 106q-5 8 0 18" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></g>'
+  + '<g id="braccio-dx" class="gb-parte"><line x1="122" y1="98" x2="174" y2="118" stroke="#8C4D1E" stroke-width="32" stroke-linecap="round"/><line x1="122" y1="98" x2="174" y2="118" stroke="url(#gb-c)" stroke-width="26" stroke-linecap="round"/><path d="M167 106q5 8 0 18" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></g>'
+  + '<g class="gb-corpo"><rect x="64" y="74" width="72" height="92" rx="30" fill="url(#gb-c)" stroke="#8C4D1E" stroke-width="3"/>'
+  + '<circle cx="100" cy="100" r="6" fill="#D7263D"/><circle cx="100" cy="122" r="6" fill="#2E9E5B"/><circle cx="100" cy="144" r="6" fill="#D7263D"/>'
+  + '<path d="M78 84q22 12 44 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="1 6"/></g>'
+  + '<g id="testa" class="gb-parte"><circle cx="100" cy="46" r="36" fill="#8C4D1E"/><circle cx="100" cy="46" r="33" fill="url(#gb-c)"/>'
+  + '<circle cx="88" cy="40" r="4.5" fill="#2A1508"/><circle cx="112" cy="40" r="4.5" fill="#2A1508"/><circle cx="89.5" cy="38.5" r="1.4" fill="#fff"/><circle cx="113.5" cy="38.5" r="1.4" fill="#fff"/>'
+  + '<circle cx="80" cy="54" r="5" fill="#F28C9C" opacity=".75"/><circle cx="120" cy="54" r="5" fill="#F28C9C" opacity=".75"/>'
+  + '<path class="gb-bocca" d="M88 56q12 11 24 0" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
+  + '<path d="M76 22q24-14 48 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="1 7"/></g>'
+  + '<g class="gb-morso"><circle cx="100" cy="74" r="9" fill="var(--carta,#fff)"/><circle cx="88" cy="76" r="7" fill="var(--carta,#fff)"/><circle cx="112" cy="76" r="7" fill="var(--carta,#fff)"/></g></svg>';
 const SVG = {
   suonoSi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
   suonoNo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9.5l5 5M22 9.5l-5 5"/></svg>',
@@ -157,8 +172,8 @@ const MOTIVI = [
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M12 5.5L9.8 3.3M12 5.5l2.2-2.2M12 18.5l-2.2 2.2M12 18.5l2.2 2.2"/></svg>',
   '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 13c-2-4-6-5-9-4 1 1 1 3 0 4 2 0 3 1 3 3 1-1 3-1 4 0 0-1 1-2 2-3zM12 13c2-4 6-5 9-4-1 1-1 3 0 4-2 0-3 1-3 3-1-1-3-1-4 0 0-1-1-2-2-3z"/><circle cx="10.4" cy="12.2" r="1.7"/><circle cx="13.6" cy="12.2" r="1.7"/><circle cx="12" cy="9.8" r="1.7"/></svg>'
 ];
-const ICONE = { frase: '✨', lettera: '💌', foto: '📷', buono: '🎟️', grattaevinci: '🍹', uscita: '📍', quiz: '❓', memory: '🃏', indovinello: '🔍', audio: '🎧', video: '🎬', musica: '🎵' };
-const TITOLI = { frase: 'Un pensiero per te', lettera: 'Una lettera per te', foto: 'Un ricordo', buono: 'Un buono tutto per te', grattaevinci: 'Gratta e vinci', uscita: 'Si esce!', quiz: 'Quiz', memory: 'Memory', indovinello: 'Indovinello', audio: 'Ascolta', video: 'Guarda', musica: 'Una canzone per te' };
+const ICONE = { frase: '✨', lettera: '💌', foto: '📷', buono: '🎟️', grattaevinci: '🍹', impiccato: '🍪', uscita: '📍', quiz: '❓', memory: '🃏', indovinello: '🔍', audio: '🎧', video: '🎬', musica: '🎵' };
+const TITOLI = { frase: 'Un pensiero per te', lettera: 'Una lettera per te', foto: 'Un ricordo', buono: 'Un buono tutto per te', grattaevinci: 'Gratta e vinci', impiccato: 'Salva il biscotto!', uscita: 'Si esce!', quiz: 'Quiz', memory: 'Memory', indovinello: 'Indovinello', audio: 'Ascolta', video: 'Guarda', musica: 'Una canzone per te' };
 
 /* ---------- suoni (sintetizzati, nessun file) ---------- */
 const Suono = (() => {
@@ -974,6 +989,104 @@ const RENDER = {
       else { esito.textContent = ERRORI[(tentativi - 1) % ERRORI.length]; esito.className = 'i-esito no'; form.animate(SCUOTI, 400); Suono.errore(); vibra(40); input.select(); }
     });
     x.el.append(h('p', { class: 'i-domanda' }, righe(d.domanda)), form, esito, lista, aiuto);
+  },
+
+  /* Impiccato col biscotto di pan di zenzero: a ogni errore un morso
+     (gamba, gamba, braccio, braccio, testa). 5 errori = biscotto finito. */
+  impiccato(d, x) {
+    const norm = c => c.toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    const frase = String(d.frase || '').trim();
+    const lettere = new Set([...norm(frase)].filter(c => /[A-Z]/.test(c)));
+    const PARTI = ['gamba-sx', 'gamba-dx', 'braccio-sx', 'braccio-dx', 'testa'];
+    const MORSI = ['Gnam! Addio gamba 🦵', 'Gnam! Anche l\'altra…', 'Crunch! Un braccio!', 'Crunch! Niente più abbracci…', 'Gnam! Anche la testa 😱'];
+    const biscotto = h('div', { class: 'gb-box', html: SVG_BISCOTTO });
+    const svg = biscotto.firstElementChild;
+    const parola = h('div', { class: 'gb-frase', 'aria-live': 'polite' });
+    const stato = h('p', { class: 'gb-stato', 'aria-live': 'polite' });
+    const tastiera = h('div', { class: 'gb-tastiera' });
+    const azioni = h('div', { class: 'btn-riga' });
+    let prese, errori, finito;
+    const disegnaFrase = (tutta = false) => {
+      parola.replaceChildren(...frase.split(/\s+/).map(w => h('span', { class: 'gb-parola' },
+        [...w].map(c => { const n = norm(c), vis = tutta || !/[A-Z]/.test(n) || prese.has(n);
+          return h('span', { class: 'gb-lettera' + (vis ? ' vista' : '') }, vis ? c.toUpperCase() : ' '); }))));
+    };
+    const briciole = el => {
+      const r = el.getBoundingClientRect();
+      for (let i = 0; i < 12; i++) {
+        const b = h('i', { class: 'gb-briciola' });
+        b.style.left = (r.left + r.width / 2) + 'px'; b.style.top = (r.top + r.height / 2) + 'px';
+        document.body.append(b);
+        const dx = (Math.random() - .5) * 120, dy = 60 + Math.random() * 120;
+        b.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: `translate(${dx}px,${dy}px) rotate(${Math.random() * 360}deg)`, opacity: 0 }],
+          { duration: RIDOTTO ? 1 : 700 + Math.random() * 400, easing: 'cubic-bezier(.3,.6,.6,1)' }).onfinish = () => b.remove();
+      }
+    };
+    const mangia = (i, anima) => {
+      const el = svg.querySelector('#' + PARTI[i]);
+      if (!el) return;
+      if (anima && !RIDOTTO) {
+        briciole(el);
+        el.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.12) rotate(-6deg)', opacity: 1, offset: .25 }, { transform: 'scale(0) rotate(20deg)', opacity: 0 }],
+          { duration: 520, easing: 'ease-in', fill: 'forwards' }).onfinish = () => el.classList.add('mangiato');
+      } else el.classList.add('mangiato');
+      if (i === PARTI.length - 1) svg.classList.add('senza-testa');
+    };
+    const tasti = new Map();
+    const premi = c => {
+      if (finito || prese.has(c)) return;
+      prese.add(c);
+      const t = tasti.get(c); if (t) t.disabled = true;
+      if (lettere.has(c)) {
+        t && t.classList.add('si'); Suono.giusto(); disegnaFrase();
+        stato.textContent = '';
+        if ([...lettere].every(l => prese.has(l))) vinci(true);
+      } else {
+        t && t.classList.add('no'); Suono.errore(); vibra(40);
+        mangia(errori, true); stato.textContent = MORSI[errori] || 'Gnam!'; errori++;
+        if (errori >= PARTI.length) perdi();
+      }
+    };
+    const vinci = festa => {
+      finito = true; disegnaFrase(true); tastiera.hidden = true;
+      biscotto.classList.add('salvo');
+      stato.textContent = d.bravo || 'Biscotto salvo! 🍪';
+      stato.className = 'gb-stato ok';
+      azioni.replaceChildren();
+      if (festa) { Suono.vittoria(); const r = parola.getBoundingClientRect(); FX.coriandoli(r.left + r.width / 2, r.top, { n: 70 }); }
+      x.fine();
+    };
+    const perdi = () => {
+      finito = true;
+      stato.textContent = d.perso || 'Il biscotto è finito… Sforniamone un altro!';
+      stato.className = 'gb-stato no';
+      setTimeout(() => { tastiera.hidden = true; disegnaFrase(); }, RIDOTTO ? 0 : 600);
+      setTimeout(() => azioni.replaceChildren(h('button', { class: 'btn', type: 'button', onclick: nuovo }, '🍪 Sforna un altro biscotto')), RIDOTTO ? 0 : 700);
+    };
+    function nuovo() {
+      prese = new Set(); errori = 0; finito = false;
+      svg.classList.remove('senza-testa'); biscotto.classList.remove('salvo');
+      svg.querySelectorAll('.gb-parte').forEach(p => { p.getAnimations().forEach(a => a.cancel()); p.classList.remove('mangiato'); });
+      tastiera.hidden = false; tasti.forEach(t => { t.disabled = false; t.classList.remove('si', 'no'); });
+      stato.textContent = ''; stato.className = 'gb-stato'; azioni.replaceChildren();
+      disegnaFrase();
+    }
+    ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'].forEach(riga => tastiera.append(h('div', { class: 'gb-riga' },
+      [...riga].map(c => { const t = h('button', { class: 'gb-tasto', type: 'button', onclick: () => premi(c) }, c); tasti.set(c, t); return t; }))));
+    const daTastiera = e => {
+      if (!x.el.isConnected) { document.removeEventListener('keydown', daTastiera); return; }
+      if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input,textarea')) return;
+      const c = norm(e.key || ''); if (/^[A-Z]$/.test(c)) { e.preventDefault(); premi(c); }
+    };
+    document.addEventListener('keydown', daTastiera);
+    x.el.append(...[
+      d.testo ? paragrafi(d.testo, 'nota') : null,
+      biscotto,
+      d.indizio ? h('p', { class: 'gb-indizio' }, d.indizio) : null,
+      parola, stato, tastiera, azioni,
+      h('p', { class: 'suggerimento' }, `Ogni lettera sbagliata è un morso: hai ${PARTI.length} morsi prima che sparisca.`)].filter(Boolean));
+    nuovo();
+    if (memoria.ha('completati', x.chiave)) { prese = new Set(lettere); vinci(false); }
   },
 
   audio(d, x) {
