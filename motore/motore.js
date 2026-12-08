@@ -26,7 +26,7 @@ const PER = C.per || '';
 const ID = C.id || location.pathname.replace(/index\.html$/, '');
 const HA25 = !!GIORNI[25];
 const N = HA25 ? 25 : 24;
-const GIOCHI = new Set(['quiz', 'memory', 'indovinello', 'grattaevinci', 'impiccato']);
+const GIOCHI = new Set(['quiz', 'memory', 'indovinello', 'grattaevinci', 'impiccato', 'enigma']);
 
 /* ---------- utilità ---------- */
 function h(tag, props, ...figli) {
@@ -172,8 +172,8 @@ const MOTIVI = [
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M12 5.5L9.8 3.3M12 5.5l2.2-2.2M12 18.5l-2.2 2.2M12 18.5l2.2 2.2"/></svg>',
   '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 13c-2-4-6-5-9-4 1 1 1 3 0 4 2 0 3 1 3 3 1-1 3-1 4 0 0-1 1-2 2-3zM12 13c2-4 6-5 9-4-1 1-1 3 0 4-2 0-3 1-3 3-1-1-3-1-4 0 0-1-1-2-2-3z"/><circle cx="10.4" cy="12.2" r="1.7"/><circle cx="13.6" cy="12.2" r="1.7"/><circle cx="12" cy="9.8" r="1.7"/></svg>'
 ];
-const ICONE = { frase: '✨', lettera: '💌', foto: '📷', buono: '🎟️', grattaevinci: '🍹', impiccato: '🍪', uscita: '📍', quiz: '❓', memory: '🃏', indovinello: '🔍', audio: '🎧', video: '🎬', musica: '🎵' };
-const TITOLI = { frase: 'Un pensiero per te', lettera: 'Una lettera per te', foto: 'Un ricordo', buono: 'Un buono tutto per te', grattaevinci: 'Gratta e vinci', impiccato: 'Salva il biscotto!', uscita: 'Si esce!', quiz: 'Quiz', memory: 'Memory', indovinello: 'Indovinello', audio: 'Ascolta', video: 'Guarda', musica: 'Una canzone per te' };
+const ICONE = { frase: '✨', lettera: '💌', foto: '📷', buono: '🎟️', grattaevinci: '🍹', impiccato: '🍪', cuore: '❤️', enigma: '🎩', uscita: '📍', quiz: '❓', memory: '🃏', indovinello: '🔍', audio: '🎧', video: '🎬', musica: '🎵' };
+const TITOLI = { frase: 'Un pensiero per te', lettera: 'Una lettera per te', foto: 'Un ricordo', buono: 'Un buono tutto per te', grattaevinci: 'Gratta e vinci', impiccato: 'Salva il biscotto!', cuore: 'Cose che amo di te', enigma: 'Un enigma per te', uscita: 'Si esce!', quiz: 'Quiz', memory: 'Memory', indovinello: 'Indovinello', audio: 'Ascolta', video: 'Guarda', musica: 'Una canzone per te' };
 
 /* ---------- suoni (sintetizzati, nessun file) ---------- */
 const Suono = (() => {
@@ -1087,6 +1087,170 @@ const RENDER = {
       h('p', { class: 'suggerimento' }, `Ogni lettera sbagliata è un morso: hai ${PARTI.length} morsi prima che sparisca.`)].filter(Boolean));
     nuovo();
     if (memoria.ha('completati', x.chiave)) { prese = new Set(lettere); vinci(false); }
+  },
+
+  /* Cuore natalizio che si riempie: ogni frase lo riempie un po' di più. */
+  cuore(d, x) {
+    const frasi = (d.frasi || []).filter(Boolean);
+    const id = 'c' + impronta(ID + x.chiave).slice(0, 6);
+    const P = 'M100 178C30 128 4 92 4 58 4 26 28 6 56 6c20 0 36 12 44 28 8-16 24-28 44-28 28 0 52 20 52 52 0 34-26 70-96 120z';
+    const box = h('button', { class: 'cu-box', type: 'button', 'aria-label': 'Tocca il cuore per la prossima frase', html:
+      `<svg viewBox="-6 -14 212 204" aria-hidden="true"><defs><clipPath id="${id}-k"><path d="${P}"/></clipPath>` +
+      `<linearGradient id="${id}-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E23A4E"/><stop offset="1" stop-color="#A3122A"/></linearGradient></defs>` +
+      `<path d="${P}" fill="color-mix(in srgb, #E23A4E 10%, var(--carta,#fff))"/>` +
+      `<g clip-path="url(#${id}-k)"><g class="cu-liv" style="transform:translateY(190px)"><path class="cu-onda" d="M-160 0q25-8 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0v200h-450z" fill="url(#${id}-g)"/></g>` +
+      `<g class="cu-neve" fill="#fff" opacity=".85"><circle cx="40" cy="40" r="2"/><circle cx="150" cy="30" r="1.6"/><circle cx="70" cy="90" r="1.8"/><circle cx="130" cy="80" r="2.2"/><circle cx="100" cy="125" r="1.6"/><circle cx="165" cy="65" r="1.4"/><circle cx="30" cy="70" r="1.4"/></g></g>` +
+      `<path d="${P}" fill="none" stroke="#7A0E20" stroke-width="3.5"/>` +
+      `<g class="cu-luci"></g>` +
+      `<g transform="translate(100 30)"><path d="M0 0c-10-14-28-12-34-2 8-1 10 6 18 4-2 6 6 8 16-2z" fill="#2E8B57" stroke="#1E5E3A" stroke-width="1.5"/><path d="M0 0c10-14 28-12 34-2-8-1-10 6-18 4 2 6-6 8-16-2z" fill="#2E8B57" stroke="#1E5E3A" stroke-width="1.5"/>` +
+      `<circle cx="-4" cy="-3" r="5" fill="#C8102E"/><circle cx="5" cy="-4" r="5" fill="#E0213A"/><circle cx="0" cy="4" r="5" fill="#B00D27"/><circle cx="3.5" cy="-6" r="1.4" fill="#fff" opacity=".7"/></g></svg>` });
+    const svg = box.firstElementChild, liv = svg.querySelector('.cu-liv');
+    const conta = h('p', { class: 'cu-conta' });
+    const carta = h('div', { class: 'cu-carta', 'aria-live': 'polite' });
+    const lista = h('ol', { class: 'cu-lista' });
+    const avanti = h('button', { class: 'btn', type: 'button' }, 'Tocca il cuore');
+    let n = 0;
+    const livello = (k, anima) => {
+      const y = 182 - (k / frasi.length) * 196;
+      liv.style.transition = anima && !RIDOTTO ? 'transform .9s cubic-bezier(.3,1.3,.5,1)' : 'none';
+      liv.style.transform = `translateY(${y}px)`;
+      conta.textContent = k ? `${k} di ${frasi.length}` : `${frasi.length} frasi per riempirlo`;
+    };
+    const mostra = (k, anima) => {
+      const f = frasi[k];
+      carta.replaceChildren(h('p', null, f));
+      if (anima && !RIDOTTO) carta.animate([{ opacity: 0, transform: 'translateY(10px) scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'ease-out' });
+      lista.append(h('li', null, f));
+    };
+    const pieno = festa => {
+      box.classList.add('pieno'); avanti.remove();
+      if (d.fine) carta.after(h('p', { class: 'cu-fine' }, d.fine));
+      if (festa) { Suono.vittoria(); const r = box.getBoundingClientRect(); FX.coriandoli(r.left + r.width / 2, r.top + r.height / 2, { n: 50 }); }
+      x.fine();
+    };
+    const prossima = () => {
+      if (n >= frasi.length) return;
+      mostra(n, true); n++; livello(n, true);
+      Suono.campanella(); vibra(20);
+      box.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' }], { duration: 380, easing: 'ease-out' });
+      if (n === frasi.length) setTimeout(() => pieno(true), RIDOTTO ? 0 : 700);
+      else avanti.textContent = 'Ancora una';
+    };
+    box.addEventListener('click', prossima); avanti.addEventListener('click', prossima);
+    x.el.append(...[d.testo ? paragrafi(d.testo, 'nota') : null, box, conta, carta, h('div', { class: 'btn-riga cu-azioni' }, avanti), lista].filter(Boolean));
+    x.hooks.push(() => {
+      const path = svg.querySelector('path[stroke="#7A0E20"]'), luci = svg.querySelector('.cu-luci');
+      try {
+        const L = path.getTotalLength(), COL = ['#FFD34D', '#4FC3F7', '#FF6B81', '#7CE38B'];
+        for (let i = 0; i < 22; i++) {
+          const q = path.getPointAtLength((i + .5) * L / 22);
+          if (Math.hypot(q.x - 100, q.y - 30) < 26) continue;
+          const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          c.setAttribute('cx', q.x); c.setAttribute('cy', q.y); c.setAttribute('r', 4.2);
+          c.setAttribute('fill', COL[i % 4]); c.style.setProperty('--r', (i % 5) * .3 + 's');
+          luci.append(c);
+        }
+      } catch (e) { /* senza luci */ }
+    });
+    if (memoria.ha('completati', x.chiave)) { frasi.forEach((f, k) => mostra(k, false)); n = frasi.length; livello(n, false); pieno(false); }
+    else livello(0, false);
+  },
+
+  /* Enigma di logica stile professor Layton: si sceglie un biglietto.
+     tentativi limitati (default 3); finiti i tentativi il premio è perso. */
+  enigma(d, x) {
+    const bigl = d.biglietti || [];
+    const maxT = d.tentativi || 3;
+    const salvato = memoria.get('enigmi', {})[x.chiave] || { sbagliati: [], aiuto: false };
+    const st = { sbagliati: [...salvato.sbagliati], aiuto: !!salvato.aiuto, finito: false };
+    const salva = () => { const m = memoria.get('enigmi', {}); m[x.chiave] = { sbagliati: st.sbagliati, aiuto: st.aiuto }; memoria.set('enigmi', m); };
+    const tentLbl = h('span', { class: 'en-tent' });
+    const aggiornaTesta = () => {
+      const r = maxT - st.sbagliati.length;
+      tentLbl.replaceChildren(...Array.from({ length: maxT }, (_, i) => h('i', { class: i < r ? 'si' : '' })), h('b', null, ` ${r} ${r === 1 ? 'tentativo' : 'tentativi'}`));
+    };
+    let scelto = null;
+    const conferma = h('button', { class: 'btn', type: 'button', disabled: true }, 'Scegli un biglietto');
+    const carte = bigl.map(b => {
+      const sel = h('button', { class: 'en-sel', type: 'button', 'aria-pressed': 'false', 'aria-label': `Biglietto ${b.nome}${b.numero ? ' ' + b.numero : ''}` },
+        h('span', { class: 'en-fronte' },
+          h('span', { class: 'en-testa' }, h('b', null, b.nome), h('small', null, b.serie || 'Lotteria di Natale')),
+          b.frase ? h('span', { class: 'en-num', 'aria-hidden': 'true' }, b.numero || '') : h('span', { class: 'en-grande' }, b.numero || ''),
+          b.frase ? h('span', { class: 'en-fumetto' }, '«' + b.frase + '»') : ''),
+        h('span', { class: 'en-retro' }, h('b', null, 'VUOTO'), h('small', null, 'Niente premio qui')));
+      const barra = h('button', { class: 'en-x', type: 'button', 'aria-label': `Barra il biglietto ${b.nome}`, 'aria-pressed': 'false' }, '✕');
+      const el = h('div', { class: 'en-b' }, sel, d.barra !== false ? barra : '');
+      barra.addEventListener('click', () => {
+        if (st.finito || el.classList.contains('girato')) return;
+        const on = el.classList.toggle('barrato'); barra.setAttribute('aria-pressed', String(on)); Suono.tick();
+      });
+      sel.addEventListener('click', () => {
+        if (st.finito || st.sbagliati.includes(b.nome)) return;
+        scelto = b.nome; Suono.tick();
+        carte.forEach(c => c.querySelector('.en-sel').setAttribute('aria-pressed', String(c === el)));
+        conferma.disabled = false; conferma.textContent = `Scelgo il biglietto ${b.nome}`;
+      });
+      return el;
+    });
+    const mappa = new Map(bigl.map((b, i) => [b.nome, carte[i]]));
+    const griglia = h('div', { class: 'en-griglia' }, carte);
+    const aiutoBox = h('div', { class: 'en-aiuto', hidden: true }, h('p', null, d.aiuto || ''));
+    const btnAiuto = h('button', { class: 'btn-testo en-moneta', type: 'button' }, '🪙 Usa l\'unico aiuto');
+    const mostraAiuto = () => { aiutoBox.hidden = false; btnAiuto.remove(); };
+    btnAiuto.addEventListener('click', () => { st.aiuto = true; salva(); mostraAiuto(); Suono.tick(); });
+    const esito = h('div', { class: 'en-esito', 'aria-live': 'polite' });
+    const azioni = h('div', { class: 'btn-riga' }, conferma);
+    const vinto = festa => {
+      st.finito = true; azioni.remove(); btnAiuto.remove(); aiutoBox.remove(); tentLbl.remove();
+      const g = bigl.find(b => b.nome === d.giusta) || {};
+      const unico = h('div', { class: 'en-premio' },
+        h('p', { class: 'en-premio-testa' }, d.titoloPremio || 'Biglietto vincente'),
+        h('p', { class: 'en-premio-num' }, d.serieVincente || g.numero || ''),
+        d.estrazione ? h('p', { class: 'en-premio-data' }, d.estrazione) : '');
+      griglia.replaceChildren(unico);
+      griglia.classList.add('vinta');
+      esito.replaceChildren(h('p', { class: 'en-timbro ok' }, 'Enigma risolto!'),
+        h('p', { class: 'en-msg' }, d.messaggio || 'Chiedi a Samuel la tua ricompensa.'),
+        d.nota ? h('p', { class: 'en-nota' }, d.nota) : '');
+      if (festa) {
+        Suono.vittoria();
+        unico.animate([{ opacity: 0, transform: 'rotateY(90deg) scale(.9)' }, { opacity: 1, transform: 'none' }], { duration: RIDOTTO ? 1 : 600, easing: 'cubic-bezier(.3,.7,.3,1)' });
+        const r = unico.getBoundingClientRect(); FX.coriandoli(r.left + r.width / 2, r.top + r.height / 2, { n: 70 });
+      }
+      x.fine();
+    };
+    const perso = festa => {
+      st.finito = true; azioni.remove(); btnAiuto.remove();
+      carte.forEach(c => c.classList.add('spento'));
+      esito.replaceChildren(h('p', { class: 'en-timbro no' }, 'Tentativi esauriti'),
+        h('p', { class: 'en-msg' }, d.perso || 'La ricompensa non può più essere riscossa.'));
+      if (festa) { Suono.errore(); x.el.animate(SCUOTI, 400); }
+    };
+    conferma.addEventListener('click', () => {
+      if (!scelto || st.finito) return;
+      const el = mappa.get(scelto);
+      if (scelto === d.giusta) { vinto(true); return; }
+      st.sbagliati.push(scelto); salva(); Suono.errore(); vibra(60);
+      el.classList.add('girato'); el.classList.remove('barrato'); const sb = el.querySelector('.en-sel'); sb.setAttribute('aria-pressed', 'false'); sb.disabled = true;
+      scelto = null; conferma.disabled = true; conferma.textContent = 'Scegli un biglietto';
+      aggiornaTesta();
+      const r = maxT - st.sbagliati.length;
+      if (r <= 0) setTimeout(() => perso(true), RIDOTTO ? 0 : 500);
+      else esito.replaceChildren(h('p', { class: 'en-sbagliato' }, r === 1 ? 'Sbagliato! Ultimo tentativo: pensaci bene.' : `Sbagliato! Ti restano ${r} tentativi.`));
+    });
+    x.el.append(h('div', { class: 'en' },
+      h('div', { class: 'en-barra' }, h('span', { class: 'en-n' }, d.numero || 'Enigma')),
+      paragrafi(d.testo || '', 'en-testo'),
+      d.indizi ? h('ol', { class: 'en-indizi' }, d.indizi.map(t => h('li', null, t))) : '',
+      d.regola ? h('p', { class: 'en-regola' }, d.regola) : '',
+      d.barra !== false ? h('p', { class: 'en-legenda' }, 'Tocca ✕ per barrare i biglietti che escludi (non costa tentativi).') : '',
+      griglia,
+      h('div', { class: 'en-sotto' }, tentLbl, btnAiuto), aiutoBox, azioni, esito));
+    st.sbagliati.forEach(n => { const c = mappa.get(n); if (c) { c.classList.add('girato'); c.querySelector('.en-sel').disabled = true; } });
+    if (st.aiuto) mostraAiuto();
+    aggiornaTesta();
+    if (memoria.ha('completati', x.chiave)) vinto(false);
+    else if (st.sbagliati.length >= maxT) perso(false);
   },
 
   audio(d, x) {
