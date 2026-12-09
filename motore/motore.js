@@ -26,7 +26,7 @@ const PER = C.per || '';
 const ID = C.id || location.pathname.replace(/index\.html$/, '');
 const HA25 = !!GIORNI[25];
 const N = HA25 ? 25 : 24;
-const GIOCHI = new Set(['quiz', 'memory', 'indovinello', 'grattaevinci', 'impiccato', 'enigma']);
+const GIOCHI = new Set(['quiz', 'memory', 'indovinello', 'grattaevinci', 'impiccato', 'enigma', 'verofalso']);
 
 /* ---------- utilità ---------- */
 function h(tag, props, ...figli) {
@@ -172,8 +172,8 @@ const MOTIVI = [
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M12 5.5L9.8 3.3M12 5.5l2.2-2.2M12 18.5l-2.2 2.2M12 18.5l2.2 2.2"/></svg>',
   '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 13c-2-4-6-5-9-4 1 1 1 3 0 4 2 0 3 1 3 3 1-1 3-1 4 0 0-1 1-2 2-3zM12 13c2-4 6-5 9-4-1 1-1 3 0 4-2 0-3 1-3 3-1-1-3-1-4 0 0-1-1-2-2-3z"/><circle cx="10.4" cy="12.2" r="1.7"/><circle cx="13.6" cy="12.2" r="1.7"/><circle cx="12" cy="9.8" r="1.7"/></svg>'
 ];
-const ICONE = { frase: '✨', lettera: '💌', foto: '📷', buono: '🎟️', grattaevinci: '🍹', impiccato: '🍪', cuore: '❤️', enigma: '🎩', uscita: '📍', quiz: '❓', memory: '🃏', indovinello: '🔍', audio: '🎧', video: '🎬', musica: '🎵' };
-const TITOLI = { frase: 'Un pensiero per te', lettera: 'Una lettera per te', foto: 'Un ricordo', buono: 'Un buono tutto per te', grattaevinci: 'Gratta e vinci', impiccato: 'Salva il biscotto!', cuore: 'Cose che amo di te', enigma: 'Un enigma per te', uscita: 'Si esce!', quiz: 'Quiz', memory: 'Memory', indovinello: 'Indovinello', audio: 'Ascolta', video: 'Guarda', musica: 'Una canzone per te' };
+const ICONE = { frase: '✨', lettera: '💌', foto: '📷', buono: '🎟️', grattaevinci: '🍹', impiccato: '🍪', cuore: '❤️', enigma: '🎩', verofalso: '🤔', uscita: '📍', quiz: '❓', memory: '🃏', indovinello: '🔍', audio: '🎧', video: '🎬', musica: '🎵' };
+const TITOLI = { frase: 'Un pensiero per te', lettera: 'Una lettera per te', foto: 'Un ricordo', buono: 'Un buono tutto per te', grattaevinci: 'Gratta e vinci', impiccato: 'Salva il biscotto!', cuore: 'Cose che amo di te', enigma: 'Un enigma per te', verofalso: 'Vero o falso?', uscita: 'Si esce!', quiz: 'Quiz', memory: 'Memory', indovinello: 'Indovinello', audio: 'Ascolta', video: 'Guarda', musica: 'Una canzone per te' };
 
 /* ---------- suoni (sintetizzati, nessun file) ---------- */
 const Suono = (() => {
@@ -1251,6 +1251,65 @@ const RENDER = {
     aggiornaTesta();
     if (memoria.ha('completati', x.chiave)) vinto(false);
     else if (st.sbagliati.length >= maxT) perso(false);
+  },
+  /* Vero o falso: una frase alla volta, con commento dopo la risposta.
+     Le frasi con piccante: true arrivano alla fine, con le fiamme. */
+  verofalso(d, x) {
+    const fr = [...(d.frasi || []).filter(f => !f.piccante), ...(d.frasi || []).filter(f => f.piccante)];
+    const tot = fr.length;
+    const box = h('div', { class: 'vf' });
+    const fiamme = h('div', { class: 'vf-fiamme', 'aria-hidden': 'true' }, Array.from({ length: 9 }, (_, i) => h('i', { style: { '--i': i } })));
+    const punti = h('div', { class: 'vf-punti', 'aria-hidden': 'true' }, fr.map(f => h('i', { class: f.piccante ? 'p' : '' })));
+    const scena = h('div', { class: 'vf-scena', 'aria-live': 'polite' });
+    box.append(fiamme, punti, scena);
+    x.el.append(...[d.testo ? paragrafi(d.testo, 'nota') : null, box].filter(Boolean));
+    let i = 0, giuste = 0, inFuoco = false;
+    const pallini = [...punti.children];
+    const finale = festa => {
+      const t = (d.esiti || []).find(e => giuste >= e.da) || {};
+      scena.replaceChildren(
+        h('p', { class: 'vf-tot' }, `${giuste} su ${tot}`),
+        h('p', { class: 'vf-giudizio' }, t.testo || (giuste === tot ? 'Mi conosci a memoria ❤️' : 'Niente male!')));
+      if (festa) { Suono.vittoria(); const r = scena.getBoundingClientRect(); FX.coriandoli(r.left + r.width / 2, r.top + 30, { n: 50 }); }
+      const m = memoria.get('verofalso', {}); m[x.chiave] = giuste; memoria.set('verofalso', m);
+      x.fine();
+    };
+    const intermezzo = () => {
+      inFuoco = true; box.classList.add('fuoco');
+      scena.replaceChildren(h('p', { class: 'vf-caldo' }, d.titoloPiccante || 'Ultima parte: si fa caldo 🔥'),
+        h('div', { class: 'btn-riga' }, h('button', { class: 'btn', type: 'button', onclick: mostra }, d.bottonePiccante || 'Ci sto')));
+      Suono.campanella && Suono.campanella();
+    };
+    function mostra() {
+      if (i >= tot) return finale(true);
+      const f = fr[i];
+      if (f.piccante && !inFuoco) return intermezzo();
+      pallini.forEach((p, k) => p.classList.toggle('ora', k === i));
+      const nota = h('p', { class: 'vf-nota' });
+      const avanti = h('button', { class: 'btn', type: 'button', hidden: true }, i === tot - 1 ? 'Vedi il risultato' : 'Avanti');
+      const risp = v => {
+        const ok = v === !!f.vero; if (ok) giuste++;
+        pallini[i].classList.add(ok ? 'si' : 'no');
+        bV.disabled = bF.disabled = true;
+        (f.vero ? bV : bF).classList.add('giusta');
+        if (!ok) (v ? bV : bF).classList.add('sbagliata');
+        nota.replaceChildren(h('b', null, ok ? (f.piccante ? 'Esatto 🔥 ' : 'Esatto! ') : (f.vero ? 'Era VERO. ' : 'Era FALSO. ')), f.commento || '');
+        ok ? Suono.giusto() : Suono.errore();
+        avanti.hidden = false; avanti.focus({ preventScroll: true });
+      };
+      const bV = h('button', { class: 'vf-b v', type: 'button', onclick: () => risp(true) }, 'Vero');
+      const bF = h('button', { class: 'vf-b f', type: 'button', onclick: () => risp(false) }, 'Falso');
+      avanti.addEventListener('click', () => { i++; mostra(); });
+      scena.replaceChildren(
+        h('p', { class: 'vf-n' }, `${i + 1} / ${tot}`),
+        h('p', { class: 'vf-frase' }, f.frase),
+        h('div', { class: 'vf-scelte' }, bV, bF), nota, h('div', { class: 'btn-riga' }, avanti));
+      if (!RIDOTTO) scena.animate([{ opacity: 0, transform: 'translateX(14px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'ease-out' });
+    }
+    const salvato = memoria.get('verofalso', {})[x.chiave];
+    if (memoria.ha('completati', x.chiave) && salvato != null) { giuste = salvato; if (fr.some(f => f.piccante)) box.classList.add('fuoco'); pallini.forEach(p => p.classList.add('fatto')); finale(false); }
+    else scena.replaceChildren(h('p', { class: 'vf-frase' }, d.intro || `${tot} frasi su di noi. Vero o falso?`),
+      h('div', { class: 'btn-riga' }, h('button', { class: 'btn', type: 'button', onclick: mostra }, 'Inizia')));
   },
 
   audio(d, x) {
