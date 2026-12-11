@@ -26,7 +26,7 @@ const PER = C.per || '';
 const ID = C.id || location.pathname.replace(/index\.html$/, '');
 const HA25 = !!GIORNI[25];
 const N = HA25 ? 25 : 24;
-const GIOCHI = new Set(['quiz', 'memory', 'indovinello', 'grattaevinci', 'impiccato', 'enigma', 'verofalso']);
+const GIOCHI = new Set(['quiz', 'memory', 'indovinello', 'grattaevinci', 'impiccato', 'enigma', 'verofalso', 'puzzle']);
 
 /* ---------- utilità ---------- */
 function h(tag, props, ...figli) {
@@ -172,8 +172,8 @@ const MOTIVI = [
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M12 5.5L9.8 3.3M12 5.5l2.2-2.2M12 18.5l-2.2 2.2M12 18.5l2.2 2.2"/></svg>',
   '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 13c-2-4-6-5-9-4 1 1 1 3 0 4 2 0 3 1 3 3 1-1 3-1 4 0 0-1 1-2 2-3zM12 13c2-4 6-5 9-4-1 1-1 3 0 4-2 0-3 1-3 3-1-1-3-1-4 0 0-1-1-2-2-3z"/><circle cx="10.4" cy="12.2" r="1.7"/><circle cx="13.6" cy="12.2" r="1.7"/><circle cx="12" cy="9.8" r="1.7"/></svg>'
 ];
-const ICONE = { frase: '✨', lettera: '💌', foto: '📷', buono: '🎟️', grattaevinci: '🍹', impiccato: '🍪', cuore: '❤️', enigma: '🎩', verofalso: '🤔', uscita: '📍', quiz: '❓', memory: '🃏', indovinello: '🔍', audio: '🎧', video: '🎬', musica: '🎵' };
-const TITOLI = { frase: 'Un pensiero per te', lettera: 'Una lettera per te', foto: 'Un ricordo', buono: 'Un buono tutto per te', grattaevinci: 'Gratta e vinci', impiccato: 'Salva il biscotto!', cuore: 'Cose che amo di te', enigma: 'Un enigma per te', verofalso: 'Vero o falso?', uscita: 'Si esce!', quiz: 'Quiz', memory: 'Memory', indovinello: 'Indovinello', audio: 'Ascolta', video: 'Guarda', musica: 'Una canzone per te' };
+const ICONE = { frase: '✨', lettera: '💌', foto: '📷', buono: '🎟️', grattaevinci: '🍹', impiccato: '🍪', cuore: '❤️', enigma: '🎩', verofalso: '🤔', puzzle: '🧩', uscita: '📍', quiz: '❓', memory: '🃏', indovinello: '🔍', audio: '🎧', video: '🎬', musica: '🎵' };
+const TITOLI = { frase: 'Un pensiero per te', lettera: 'Una lettera per te', foto: 'Un ricordo', buono: 'Un buono tutto per te', grattaevinci: 'Gratta e vinci', impiccato: 'Salva il biscotto!', cuore: 'Cose che amo di te', enigma: 'Un enigma per te', verofalso: 'Vero o falso?', puzzle: 'Puzzle', uscita: 'Si esce!', quiz: 'Quiz', memory: 'Memory', indovinello: 'Indovinello', audio: 'Ascolta', video: 'Guarda', musica: 'Una canzone per te' };
 
 /* ---------- suoni (sintetizzati, nessun file) ---------- */
 const Suono = (() => {
@@ -916,6 +916,57 @@ const RENDER = {
       } else area.append(h('p', null, d.premio ? (tot > 1 ? `Per il premio ne servono almeno ${soglia}.` : 'Riprova: c\'è un premio se indovini 🎁') : `Per il premio ne servono almeno ${soglia}.`), h('button', { class: 'btn', type: 'button', onclick: () => { i = 0; punti = 0; [...prog.children].forEach(p => { p.className = 'q-punto'; }); mostra(); } }, 'Riprova'));
     }
     if (dom.length) mostra();
+  },
+
+  puzzle(d, x) {
+    /* puzzle a scambio: tocca due tessere per scambiarle */
+    const col = d.colonne || 4, rig = d.righe || 4, n = col * rig;
+    const rapporto = d.rapporto || (rig / col);
+    const giaFatto = memoria.ha('completati', x.chiave);
+    let ordine;
+    if (giaFatto) ordine = [...Array(n).keys()];
+    else {
+      do { ordine = mescola([...Array(n).keys()]); } while (ordine.filter((v, i) => v === i).length > Math.max(1, Math.floor(n / 8)));
+    }
+    const info = h('p', { class: 'm-info pz-info' }, giaFatto ? 'Puzzle completato 🧩' : (d.testo || 'Tocca due tessere per scambiarle e ricomponi la foto.'));
+    const griglia = h('div', { class: 'pz-griglia', style: { '--col': col, '--rig': rig, aspectRatio: `${1} / ${rapporto}` } });
+    const guarda = h('button', { class: 'btn-testo', type: 'button' }, 'Sbircia la foto');
+    const sbircia = h('img', { class: 'pz-sbircia', src: d.foto, alt: '' });
+    let scelta = null, mosse = 0, finito = giaFatto;
+    const tessere = [];
+    const disegna = () => ordine.forEach((v, i) => {
+      const t = tessere[i];
+      const cx = v % col, cy = Math.floor(v / col);
+      t.style.backgroundPosition = `${col > 1 ? cx * 100 / (col - 1) : 0}% ${rig > 1 ? cy * 100 / (rig - 1) : 0}%`;
+      t.classList.toggle('pz-ok', finito || v === i);
+    });
+    for (let i = 0; i < n; i++) {
+      const t = h('button', { class: 'pz-tessera', type: 'button', 'aria-label': `Tessera ${i + 1}`, style: { backgroundImage: `url("${d.foto}")`, backgroundSize: `${col * 100}% ${rig * 100}%` } });
+      t.addEventListener('click', () => {
+        if (finito) return;
+        if (scelta === null) { scelta = i; t.classList.add('pz-scelta'); Suono.tick(); return; }
+        const a = scelta; scelta = null; tessere[a].classList.remove('pz-scelta');
+        if (a === i) return;
+        [ordine[a], ordine[i]] = [ordine[i], ordine[a]]; mosse++;
+        disegna();
+        [tessere[a], tessere[i]].forEach(tt => tt.animate([{ transform: 'scale(.86)' }, { transform: 'scale(1)' }], { duration: RIDOTTO ? 1 : 260, easing: 'cubic-bezier(.3,1.6,.6,1)' }));
+        const giuste = ordine.filter((v, k) => v === k).length;
+        if ((ordine[a] === a || ordine[i] === i)) Suono.giusto(); else Suono.tick();
+        if (giuste === n) {
+          finito = true; disegna(); griglia.classList.add('pz-finito'); guarda.hidden = true; sbircia.hidden = true;
+          info.textContent = d.fatto || `Fatto in ${mosse} mosse! 🎉`;
+          const r = griglia.getBoundingClientRect(); FX.coriandoli(r.left + r.width / 2, r.top + 30, { n: 90 }); Suono.vittoria();
+          x.fine();
+        } else info.textContent = `Tessere al posto giusto: ${giuste} di ${n}`;
+      });
+      tessere.push(t); griglia.append(t);
+    }
+    disegna();
+    if (giaFatto) griglia.classList.add('pz-finito');
+    sbircia.hidden = true;
+    guarda.addEventListener('click', () => { sbircia.hidden = !sbircia.hidden; guarda.textContent = sbircia.hidden ? 'Sbircia la foto' : 'Nascondi la foto'; });
+    x.el.append(info, griglia);
+    if (!giaFatto) x.el.append(h('div', { class: 'btn-riga' }, guarda), sbircia);
   },
 
   memory(d, x) {
