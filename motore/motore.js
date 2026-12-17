@@ -26,7 +26,7 @@ const PER = C.per || '';
 const ID = C.id || location.pathname.replace(/index\.html$/, '');
 const HA25 = !!GIORNI[25];
 const N = HA25 ? 25 : 24;
-const GIOCHI = new Set(['quiz', 'memory', 'indovinello', 'grattaevinci', 'impiccato', 'enigma', 'verofalso', 'puzzle', 'benzina', 'regalo', 'corriere', 'piano']);
+const GIOCHI = new Set(['differenze', 'quiz', 'memory', 'indovinello', 'grattaevinci', 'impiccato', 'enigma', 'verofalso', 'puzzle', 'benzina', 'regalo', 'corriere', 'piano']);
 
 /* ---------- utilità ---------- */
 function h(tag, props, ...figli) {
@@ -172,8 +172,8 @@ const MOTIVI = [
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M12 5.5L9.8 3.3M12 5.5l2.2-2.2M12 18.5l-2.2 2.2M12 18.5l2.2 2.2"/></svg>',
   '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 13c-2-4-6-5-9-4 1 1 1 3 0 4 2 0 3 1 3 3 1-1 3-1 4 0 0-1 1-2 2-3zM12 13c2-4 6-5 9-4-1 1-1 3 0 4-2 0-3 1-3 3-1-1-3-1-4 0 0-1-1-2-2-3z"/><circle cx="10.4" cy="12.2" r="1.7"/><circle cx="13.6" cy="12.2" r="1.7"/><circle cx="12" cy="9.8" r="1.7"/></svg>'
 ];
-const ICONE = { frase: '✨', lettera: '💌', foto: '📷', buono: '🎟️', grattaevinci: '🍹', impiccato: '🍪', cuore: '❤️', enigma: '🎩', verofalso: '🤔', puzzle: '🧩', benzina: '⛽', regalo: '🎁', corriere: '🚚', piano: '🎹', uscita: '📍', quiz: '❓', memory: '🃏', indovinello: '🔍', audio: '🎧', video: '🎬', musica: '🎵' };
-const TITOLI = { frase: 'Un pensiero per te', lettera: 'Una lettera per te', foto: 'Un ricordo', buono: 'Un buono tutto per te', grattaevinci: 'Gratta e vinci', impiccato: 'Salva il biscotto!', cuore: 'Cose che amo di te', enigma: 'Un enigma per te', verofalso: 'Vero o falso?', puzzle: 'Puzzle', benzina: 'Fai il pieno!', regalo: "Dov'è il regalo?", corriere: 'Il corriere di Natale', piano: 'Suona con me', uscita: 'Si esce!', quiz: 'Quiz', memory: 'Memory', indovinello: 'Indovinello', audio: 'Ascolta', video: 'Guarda', musica: 'Una canzone per te' };
+const ICONE = { differenze: '🔎', frase: '✨', lettera: '💌', foto: '📷', buono: '🎟️', grattaevinci: '🍹', impiccato: '🍪', cuore: '❤️', enigma: '🎩', verofalso: '🤔', puzzle: '🧩', benzina: '⛽', regalo: '🎁', corriere: '🚚', piano: '🎹', uscita: '📍', quiz: '❓', memory: '🃏', indovinello: '🔍', audio: '🎧', video: '🎬', musica: '🎵' };
+const TITOLI = { differenze: 'Trova le differenze', frase: 'Un pensiero per te', lettera: 'Una lettera per te', foto: 'Un ricordo', buono: 'Un buono tutto per te', grattaevinci: 'Gratta e vinci', impiccato: 'Salva il biscotto!', cuore: 'Cose che amo di te', enigma: 'Un enigma per te', verofalso: 'Vero o falso?', puzzle: 'Puzzle', benzina: 'Fai il pieno!', regalo: "Dov'è il regalo?", corriere: 'Il corriere di Natale', piano: 'Suona con me', uscita: 'Si esce!', quiz: 'Quiz', memory: 'Memory', indovinello: 'Indovinello', audio: 'Ascolta', video: 'Guarda', musica: 'Una canzone per te' };
 
 /* ---------- suoni (sintetizzati, nessun file) ---------- */
 const Suono = (() => {
@@ -1115,6 +1115,86 @@ const RENDER = {
     if (dom.length) mostra();
   },
 
+  differenze(d, x) {
+    /* trova le differenze: due foto (originale e ritoccata), tocca dove cambiano */
+    const diff = d.differenze || [];
+    const n = diff.length;
+    const rapporto = d.rapporto || 0.75; /* altezza / larghezza */
+    const giaFatto = memoria.ha('completati', x.chiave);
+    const trovate = new Set(giaFatto ? diff.map((_, i) => i) : []);
+    let aiuti = d.aiuti == null ? 2 : d.aiuti, finito = giaFatto, errori = [], bloccato = false;
+    const info = h('p', { class: 'm-info df-info' }, giaFatto ? (d.fatto || 'Tutte trovate! 🔎') : (d.testo || `Le due foto sembrano uguali, ma ci sono ${n} differenze. Toccale su una delle due foto.`));
+    const conta = h('div', { class: 'df-conta', 'aria-live': 'polite' });
+    const pallini = diff.map(() => h('span', { class: 'df-pallino' }));
+    conta.append(...pallini);
+    const crea = (src, nome) => {
+      const box = h('div', { class: 'df-foto', style: { aspectRatio: `1 / ${rapporto}`, '--rapp': rapporto }, role: 'img', 'aria-label': nome });
+      box.append(h('img', { src, alt: '', draggable: 'false' }), h('span', { class: 'df-etichetta' }, nome));
+      return box;
+    };
+    const fotoA = crea(d.originale, 'Originale'), fotoB = crea(d.modificata, 'Ritoccata');
+    const scatole = [fotoA, fotoB];
+    const anelli = diff.map((p) => scatole.map(b => {
+      const a = h('span', { class: 'df-anello', style: { left: p.x + '%', top: p.y + '%', width: (p.r * 2) + '%' } });
+      b.append(a); return a;
+    }));
+    const aggiorna = () => {
+      pallini.forEach((p, i) => p.classList.toggle('pieno', i < trovate.size));
+      anelli.forEach((cop, i) => cop.forEach(a => a.classList.toggle('visto', trovate.has(i))));
+    };
+    const vinci = () => {
+      finito = true; aggiorna(); aiuto.hidden = true;
+      info.textContent = d.fatto || 'Tutte trovate! Occhio di falco 🦅';
+      const r = fotoA.getBoundingClientRect(); FX.coriandoli(r.left + r.width / 2, r.top + 30, { n: 90 }); Suono.vittoria();
+      memoria.aggiungi('completati', x.chiave);
+      x.fine();
+    };
+    const tocca = (box, e) => {
+      if (finito || bloccato) return;
+      const r = box.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width * 100, py = (e.clientY - r.top) / r.width * 100; /* entrambe in % della larghezza */
+      let migliore = -1, dist = Infinity;
+      diff.forEach((p, i) => {
+        const dd = Math.hypot(px - p.x, py - p.y * rapporto);
+        if (dd <= p.r + (d.tolleranza == null ? 3 : d.tolleranza) && dd < dist) { dist = dd; migliore = i; }
+      });
+      if (migliore >= 0 && !trovate.has(migliore)) {
+        trovate.add(migliore); aggiorna(); Suono.giusto(); vibra(20);
+        anelli[migliore].forEach(a => a.animate([{ transform: 'translate(-50%,-50%) scale(1.8)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }], { duration: RIDOTTO ? 1 : 380, easing: 'cubic-bezier(.3,1.5,.6,1)' }));
+        if (trovate.size === n) vinci();
+        else info.textContent = `Trovate ${trovate.size} di ${n}`;
+        return;
+      }
+      if (migliore >= 0) return; /* già trovata */
+      const xm = h('span', { class: 'df-x', style: { left: px + '%', top: (py / rapporto) + '%' } }, '✕');
+      box.append(xm); setTimeout(() => xm.remove(), 700);
+      Suono.errore(); vibra([30, 40, 30]);
+      const ora = Date.now(); errori = errori.filter(t => ora - t < 4000); errori.push(ora);
+      if (errori.length >= 4) { /* niente tocchi a raffica */
+        bloccato = true; errori = [];
+        scatole.forEach(b => b.classList.add('df-ferma'));
+        info.textContent = 'Piano, occhi aperti! 👀 Aspetta un attimo…';
+        setTimeout(() => { bloccato = false; scatole.forEach(b => b.classList.remove('df-ferma')); info.textContent = `Trovate ${trovate.size} di ${n}`; }, 2500);
+      }
+    };
+    scatole.forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); tocca(b, e); }));
+    const aiuto = h('button', { class: 'btn-testo', type: 'button' });
+    const scriviAiuto = () => { aiuto.textContent = `💡 Un aiutino (${aiuti})`; aiuto.disabled = !aiuti; };
+    aiuto.addEventListener('click', () => {
+      if (finito || !aiuti) return;
+      const resta = diff.map((_, i) => i).filter(i => !trovate.has(i));
+      const i = resta[Math.floor(Math.random() * resta.length)];
+      aiuti--; scriviAiuto(); Suono.tick();
+      const p = diff[i];
+      const zona = h('span', { class: 'df-zona', style: { left: p.x + '%', top: p.y + '%', width: Math.max(p.r * 2 + 14, 26) + '%' } });
+      fotoB.append(zona); setTimeout(() => zona.remove(), 2600);
+    });
+    scriviAiuto();
+    aggiorna();
+    x.el.append(info, conta, h('div', { class: 'df-coppia' + (d.affiancate ? ' df-affiancate' : '') }, fotoA, fotoB));
+    if (!giaFatto && aiuti) x.el.append(h('div', { class: 'btn-riga centro' }, aiuto));
+    if (giaFatto) aiuto.hidden = true;
+  },
   puzzle(d, x) {
     /* puzzle a scambio: tocca due tessere per scambiarle */
     const col = d.colonne || 4, rig = d.righe || 4, n = col * rig;
