@@ -26,7 +26,7 @@ const PER = C.per || '';
 const ID = C.id || location.pathname.replace(/index\.html$/, '');
 const HA25 = !!GIORNI[25];
 const N = HA25 ? 25 : 24;
-const GIOCHI = new Set(['differenze', 'quiz', 'memory', 'indovinello', 'grattaevinci', 'impiccato', 'enigma', 'verofalso', 'puzzle', 'benzina', 'regalo', 'corriere', 'piano']);
+const GIOCHI = new Set(['differenze', 'quiz', 'memory', 'indovinello', 'grattaevinci', 'impiccato', 'enigma', 'verofalso', 'puzzle', 'benzina', 'regalo', 'corriere', 'piano', 'sacco']);
 
 /* ---------- utilità ---------- */
 function h(tag, props, ...figli) {
@@ -172,8 +172,8 @@ const MOTIVI = [
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M12 5.5L9.8 3.3M12 5.5l2.2-2.2M12 18.5l-2.2 2.2M12 18.5l2.2 2.2"/></svg>',
   '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 13c-2-4-6-5-9-4 1 1 1 3 0 4 2 0 3 1 3 3 1-1 3-1 4 0 0-1 1-2 2-3zM12 13c2-4 6-5 9-4-1 1-1 3 0 4-2 0-3 1-3 3-1-1-3-1-4 0 0-1-1-2-2-3z"/><circle cx="10.4" cy="12.2" r="1.7"/><circle cx="13.6" cy="12.2" r="1.7"/><circle cx="12" cy="9.8" r="1.7"/></svg>'
 ];
-const ICONE = { differenze: '🔎', frase: '✨', lettera: '💌', foto: '📷', buono: '🎟️', grattaevinci: '🍹', impiccato: '🍪', cuore: '❤️', enigma: '🎩', verofalso: '🤔', puzzle: '🧩', benzina: '⛽', regalo: '🎁', corriere: '🚚', piano: '🎹', uscita: '📍', quiz: '❓', memory: '🃏', indovinello: '🔍', audio: '🎧', video: '🎬', musica: '🎵' };
-const TITOLI = { differenze: 'Trova le differenze', frase: 'Un pensiero per te', lettera: 'Una lettera per te', foto: 'Un ricordo', buono: 'Un buono tutto per te', grattaevinci: 'Gratta e vinci', impiccato: 'Salva il biscotto!', cuore: 'Cose che amo di te', enigma: 'Un enigma per te', verofalso: 'Vero o falso?', puzzle: 'Puzzle', benzina: 'Fai il pieno!', regalo: "Dov'è il regalo?", corriere: 'Il corriere di Natale', piano: 'Suona con me', uscita: 'Si esce!', quiz: 'Quiz', memory: 'Memory', indovinello: 'Indovinello', audio: 'Ascolta', video: 'Guarda', musica: 'Una canzone per te' };
+const ICONE = { sacco: '🎅', differenze: '🔎', frase: '✨', lettera: '💌', foto: '📷', buono: '🎟️', grattaevinci: '🍹', impiccato: '🍪', cuore: '❤️', enigma: '🎩', verofalso: '🤔', puzzle: '🧩', benzina: '⛽', regalo: '🎁', corriere: '🚚', piano: '🎹', uscita: '📍', quiz: '❓', memory: '🃏', indovinello: '🔍', audio: '🎧', video: '🎬', musica: '🎵' };
+const TITOLI = { sacco: 'Il sacco di Babbo Natale', differenze: 'Trova le differenze', frase: 'Un pensiero per te', lettera: 'Una lettera per te', foto: 'Un ricordo', buono: 'Un buono tutto per te', grattaevinci: 'Gratta e vinci', impiccato: 'Salva il biscotto!', cuore: 'Cose che amo di te', enigma: 'Un enigma per te', verofalso: 'Vero o falso?', puzzle: 'Puzzle', benzina: 'Fai il pieno!', regalo: "Dov'è il regalo?", corriere: 'Il corriere di Natale', piano: 'Suona con me', uscita: 'Si esce!', quiz: 'Quiz', memory: 'Memory', indovinello: 'Indovinello', audio: 'Ascolta', video: 'Guarda', musica: 'Una canzone per te' };
 
 /* ---------- suoni (sintetizzati, nessun file) ---------- */
 const Suono = (() => {
@@ -1389,6 +1389,119 @@ const RENDER = {
     if (giaFatto) { r = ROUND.length; segna(); stato.textContent = d.fatto || 'Tutti i round superati! Che occhio 🎉'; riga.hidden = true; giusto = 1; metti(); premio.hidden = false; alza(1, true); }
     else { segna(); stato.textContent = d.testo || 'Il buono è nascosto sotto uno dei tre pacchi. Guarda bene, seguilo mentre si mescolano e poi toccalo. Round sempre più veloci!'; }
     x.el.append(h('div', { class: 'rg' }, pallini, pista, stato, riga));
+  },
+
+  sacco(d, x) {
+    /* "Il sacco di Babbo Natale": trascina il sacco e acchiappa i regali che cadono,
+       evita il carbone. d.obiettivo regali (default 15), d.vite (default 3). */
+    const OBI = d.obiettivo || 15, VITE = d.vite || 3;
+    const BUONI = d.buoni || ['🎁', '⭐', '🍬', '🎄', '🍪', '🔔'];
+    const CATTIVI = d.cattivi || ['🪨'];
+    const giaFatto = memoria.ha('completati', x.chiave);
+    const cv = h('canvas', { class: 'sc-tela', 'aria-label': 'Campo di gioco: muovi il sacco con il dito o con le frecce' });
+    const g = cv.getContext('2d');
+    const lPunti = h('b', null, '0'), lVite = h('span', { class: 'sc-vite' });
+    const barra = h('div', { class: 'sc-barra' }, h('i'));
+    const testa = h('div', { class: 'sc-testa' }, h('span', null, (d.icona || BUONI[0]) + ' ', lPunti, ` / ${OBI}`), barra, lVite);
+    const stato = h('p', { class: 'sc-stato', 'aria-live': 'polite' });
+    const via = h('button', { class: 'btn', type: 'button' }, 'Inizia');
+    const riga = h('div', { class: 'btn-riga centro' }, via);
+    const campo = h('div', { class: 'sc-campo' }, cv);
+    let W = 300, H = 380, dpr = 1, sx = 150, meta = 150, oggetti = [], punti = 0, vite = VITE, raf = 0, ultimo = 0, prossimo = 0, t = 0, gioca = false, finito = giaFatto, scossa = 0, sbuffi = [];
+    const SW = () => Math.max(64, W * 0.22);
+    const dimensiona = () => {
+      W = campo.clientWidth || 300; H = Math.round(Math.min(440, Math.max(320, W * 1.25)));
+      dpr = Math.min(2, devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + 'px';
+      g.setTransform(dpr, 0, 0, dpr, 0, 0); sx = Math.min(Math.max(sx, SW() / 2), W - SW() / 2); meta = sx;
+    };
+    const cuori = () => { lVite.textContent = '❤️'.repeat(vite) + '🤍'.repeat(VITE - vite); };
+    const segna = () => { lPunti.textContent = punti; barra.firstChild.style.width = Math.min(100, punti / OBI * 100) + '%'; cuori(); };
+    function disegna() {
+      g.clearRect(0, 0, W, H);
+      /* neve di sfondo */
+      g.fillStyle = 'rgba(255,255,255,.5)';
+      for (let i = 0; i < 26; i++) { const fx = (i * 97.3) % W, fy = ((i * 53.7) + t * (14 + i % 5 * 4)) % H; g.beginPath(); g.arc(fx, fy, 1 + i % 3 * .6, 0, 7); g.fill(); }
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      for (const o of oggetti) { g.save(); g.translate(o.x, o.y); g.rotate(o.r); g.font = `${o.s}px system-ui,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; g.fillText(o.e, 0, 0); g.restore(); }
+      for (const p of sbuffi) { g.globalAlpha = Math.max(0, p.v); g.font = `700 ${18}px system-ui,sans-serif`; g.fillStyle = p.c; g.fillText(p.t, p.x, p.y); }
+      g.globalAlpha = 1;
+      /* sacco */
+      const w = SW(), hh = w * 0.62, y0 = H - hh - 10, dx = scossa > 0 ? Math.sin(scossa * 40) * 6 : 0, cx = sx + dx;
+      g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(cx, H - 8, w * .48, 6, 0, 0, 7); g.fill();
+      const grad = g.createLinearGradient(0, y0, 0, y0 + hh); grad.addColorStop(0, '#D93A3A'); grad.addColorStop(1, '#8E1B1F');
+      g.fillStyle = grad; g.beginPath();
+      g.moveTo(cx - w * .42, y0 + 8); g.quadraticCurveTo(cx - w * .58, y0 + hh * .8, cx - w * .32, y0 + hh);
+      g.lineTo(cx + w * .32, y0 + hh); g.quadraticCurveTo(cx + w * .58, y0 + hh * .8, cx + w * .42, y0 + 8); g.closePath(); g.fill();
+      g.fillStyle = '#F7F2E8'; g.beginPath(); g.ellipse(cx, y0 + 8, w * .46, 9, 0, 0, 7); g.fill();
+      g.fillStyle = '#FFD27A'; g.fillRect(cx - w * .42, y0 + hh * .45, w * .84, 5);
+    }
+    function passo(now) {
+      if (!x.el.isConnected) { gioca = false; return; }
+      const dt = Math.min(0.05, (now - ultimo) / 1000 || 0); ultimo = now; t += dt;
+      sx += (meta - sx) * Math.min(1, dt * 18);
+      if (scossa > 0) scossa -= dt;
+      const liv = punti / OBI;
+      if (gioca && t >= prossimo) {
+        const cattivo = Math.random() < 0.26 + liv * 0.14;
+        const s = Math.max(30, W * 0.1);
+        oggetti.push({ e: cattivo ? CATTIVI[Math.floor(Math.random() * CATTIVI.length)] : BUONI[Math.floor(Math.random() * BUONI.length)], cattivo,
+          x: s / 2 + Math.random() * (W - s), y: -s, s, v: H * (0.32 + liv * 0.38 + Math.random() * 0.14), r: 0, vr: (Math.random() - .5) * 2.4 });
+        prossimo = t + Math.max(0.42, 0.95 - liv * 0.5) * (0.7 + Math.random() * 0.6);
+      }
+      const w = SW(), bocca = H - w * 0.62 - 10;
+      for (const o of oggetti) {
+        o.y += o.v * dt; o.r += o.vr * dt;
+        if (!o.preso && gioca && o.y + o.s * .3 >= bocca && o.y - o.s * .3 <= bocca + 22 && Math.abs(o.x - sx) < w * .45) {
+          o.preso = true;
+          if (o.cattivo) {
+            vite--; scossa = .35; Suono.errore(); vibra([30, 40, 30]);
+            sbuffi.push({ t: d.ahi || 'Carbone! 😬', x: sx, y: bocca - 20, v: 1, c: '#FFB3B3' });
+            stato.textContent = vite > 0 ? ['Ahia, carbone! Occhio ai sassi neri 😬', 'Altro carbone… attenta! 😅'][VITE - vite - 1] || 'Carbone!' : '';
+          } else {
+            punti++; Suono.giusto(); vibra(12);
+            sbuffi.push({ t: '+1', x: o.x, y: bocca - 14, v: 1, c: '#FFE08A' });
+            if (punti === Math.ceil(OBI / 2)) stato.textContent = 'Metà sacco pieno! Ora si accelera ⚡';
+            if (punti === OBI - 3) stato.textContent = 'Ancora 3 regali, ci sei quasi! 🔥';
+          }
+          segna();
+        }
+      }
+      oggetti = oggetti.filter(o => !o.preso && o.y < H + o.s);
+      sbuffi.forEach(p => { p.y -= 40 * dt; p.v -= dt * 1.4; }); sbuffi = sbuffi.filter(p => p.v > 0);
+      disegna();
+      if (gioca && punti >= OBI) return vinto();
+      if (gioca && vite <= 0) return perso();
+      raf = requestAnimationFrame(passo);
+    }
+    function vinto() {
+      gioca = false; finito = true; oggetti = []; sbuffi = []; disegna();
+      stato.textContent = d.fatto || 'Sacco pieno! Babbo Natale ti deve un favore 🎅';
+      const r = cv.getBoundingClientRect(); FX.coriandoli(r.left + r.width / 2, r.top + 40, { n: 100 }); Suono.vittoria();
+      x.fine();
+    }
+    function perso() {
+      gioca = false; oggetti = []; disegna();
+      stato.textContent = d.perso || 'Troppo carbone nel sacco! 🪨 Svuotalo e riprova.';
+      via.textContent = 'Riprova'; riga.hidden = false;
+    }
+    function inizia() {
+      dimensiona(); punti = 0; vite = VITE; oggetti = []; sbuffi = []; t = 0; prossimo = 0.6; segna();
+      stato.textContent = d.via || 'Trascina il sacco e acchiappa i regali! Niente carbone 🪨';
+      riga.hidden = true; gioca = true; ultimo = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(passo);
+    }
+    const punta = e => { if (finito && !gioca) return; const r = cv.getBoundingClientRect(); meta = Math.min(Math.max(e.clientX - r.left, SW() / 2), W - SW() / 2); };
+    cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId); } catch (er) { /* niente */ } punta(e); });
+    cv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons || e.pressure) punta(e); });
+    cv.setAttribute('tabindex', '0');
+    cv.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); meta = Math.min(Math.max(meta + (e.key === 'ArrowLeft' ? -1 : 1) * W * 0.12, SW() / 2), W - SW() / 2); } });
+    via.addEventListener('click', inizia);
+    x.el.append(h('div', { class: 'sc' }, testa, campo, stato, riga));
+    requestAnimationFrame(() => {
+      dimensiona();
+      if (giaFatto) { punti = OBI; segna(); riga.hidden = true; stato.textContent = d.fatto || 'Sacco pieno! Babbo Natale ti deve un favore 🎅'; }
+      else { segna(); stato.textContent = d.testo || `Babbo Natale ha perso dei regali! Muovi il sacco col dito e acchiappane ${OBI}. Attenta al carbone: ${VITE} pezzi e il sacco si rompe.`; }
+      disegna();
+    });
   },
 
   memory(d, x) {
