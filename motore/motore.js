@@ -26,7 +26,7 @@ const PER = C.per || '';
 const ID = C.id || location.pathname.replace(/index\.html$/, '');
 const HA25 = !!GIORNI[25];
 const N = HA25 ? 25 : 24;
-const GIOCHI = new Set(['lanterna', 'differenze', 'quiz', 'memory', 'indovinello', 'grattaevinci', 'impiccato', 'enigma', 'verofalso', 'puzzle', 'benzina', 'regalo', 'corriere', 'piano', 'sacco']);
+const GIOCHI = new Set(['albero', 'lanterna', 'differenze', 'quiz', 'memory', 'indovinello', 'grattaevinci', 'impiccato', 'enigma', 'verofalso', 'puzzle', 'benzina', 'regalo', 'corriere', 'piano', 'sacco']);
 
 /* ---------- utilità ---------- */
 function h(tag, props, ...figli) {
@@ -172,8 +172,8 @@ const MOTIVI = [
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M12 5.5L9.8 3.3M12 5.5l2.2-2.2M12 18.5l-2.2 2.2M12 18.5l2.2 2.2"/></svg>',
   '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 13c-2-4-6-5-9-4 1 1 1 3 0 4 2 0 3 1 3 3 1-1 3-1 4 0 0-1 1-2 2-3zM12 13c2-4 6-5 9-4-1 1-1 3 0 4-2 0-3 1-3 3-1-1-3-1-4 0 0-1-1-2-2-3z"/><circle cx="10.4" cy="12.2" r="1.7"/><circle cx="13.6" cy="12.2" r="1.7"/><circle cx="12" cy="9.8" r="1.7"/></svg>'
 ];
-const ICONE = { lanterna: '🏮', sacco: '🎅', differenze: '🔎', frase: '✨', lettera: '💌', foto: '📷', buono: '🎟️', grattaevinci: '🍹', impiccato: '🍪', cuore: '❤️', enigma: '🎩', verofalso: '🤔', puzzle: '🧩', benzina: '⛽', regalo: '🎁', corriere: '🚚', piano: '🎹', uscita: '📍', quiz: '❓', memory: '🃏', indovinello: '🔍', audio: '🎧', video: '🎬', musica: '🎵' };
-const TITOLI = { lanterna: 'La notte più lunga', sacco: 'Il sacco di Babbo Natale', differenze: 'Trova le differenze', frase: 'Un pensiero per te', lettera: 'Una lettera per te', foto: 'Un ricordo', buono: 'Un buono tutto per te', grattaevinci: 'Gratta e vinci', impiccato: 'Salva il biscotto!', cuore: 'Cose che amo di te', enigma: 'Un enigma per te', verofalso: 'Vero o falso?', puzzle: 'Puzzle', benzina: 'Fai il pieno!', regalo: "Dov'è il regalo?", corriere: 'Il corriere di Natale', piano: 'Suona con me', uscita: 'Si esce!', quiz: 'Quiz', memory: 'Memory', indovinello: 'Indovinello', audio: 'Ascolta', video: 'Guarda', musica: 'Una canzone per te' };
+const ICONE = { albero: '🎄', lanterna: '🏮', sacco: '🎅', differenze: '🔎', frase: '✨', lettera: '💌', foto: '📷', buono: '🎟️', grattaevinci: '🍹', impiccato: '🍪', cuore: '❤️', enigma: '🎩', verofalso: '🤔', puzzle: '🧩', benzina: '⛽', regalo: '🎁', corriere: '🚚', piano: '🎹', uscita: '📍', quiz: '❓', memory: '🃏', indovinello: '🔍', audio: '🎧', video: '🎬', musica: '🎵' };
+const TITOLI = { albero: "L'albero dei 24 giorni", lanterna: 'La notte più lunga', sacco: 'Il sacco di Babbo Natale', differenze: 'Trova le differenze', frase: 'Un pensiero per te', lettera: 'Una lettera per te', foto: 'Un ricordo', buono: 'Un buono tutto per te', grattaevinci: 'Gratta e vinci', impiccato: 'Salva il biscotto!', cuore: 'Cose che amo di te', enigma: 'Un enigma per te', verofalso: 'Vero o falso?', puzzle: 'Puzzle', benzina: 'Fai il pieno!', regalo: "Dov'è il regalo?", corriere: 'Il corriere di Natale', piano: 'Suona con me', uscita: 'Si esce!', quiz: 'Quiz', memory: 'Memory', indovinello: 'Indovinello', audio: 'Ascolta', video: 'Guarda', musica: 'Una canzone per te' };
 
 /* ---------- suoni (sintetizzati, nessun file) ---------- */
 const Suono = (() => {
@@ -1664,6 +1664,58 @@ const RENDER = {
     segna();
     x.el.append(h('div', { class: 'ln' }, elenco, campo, stato));
     campo.prova = { inizia, tocca, stato: () => ({ gioca, t, R, lx, ly, trovati: quanti(), intrusi: INTR.length, oggetti: OGG.map(o => ({ x: o.x, y: o.y, preso: o.preso })), finti: INTR.map(o => ({ x: o.x, y: o.y })) }), porta: (a, b) => porta(a, b, 0) };
+  },
+
+  /* "L'albero dei 24 giorni" (Vigilia): ogni pallina è una casella già aperta. Si toccano tutte,
+     ognuna si accende e racconta il suo giorno; poi si accende la stella e arriva il premio.
+     d.palline [{ e, testo }] in ordine di giorno, d.testo, d.stella (invito), d.fatto. */
+  albero(d, x) {
+    const PALLE = d.palline || [], N_P = PALLE.length;
+    let giaFatto = memoria.ha('completati', x.chiave), finito = giaFatto;
+    const accese = new Set(giaFatto ? PALLE.map((_, i) => i) : []);
+    /* righe sempre più larghe dall'alto: 2,3,4,4,5,5 = 23 */
+    const FILE = d.file || [2, 3, 4, 4, 5, 5], POSTI = [];
+    FILE.forEach((q, r) => { const y = 21 + r * (64 / (FILE.length - 1)), largo = 9 + r * 6.4; for (let i = 0; i < q; i++) POSTI.push([50 + (i / (q - 1) - 0.5) * 2 * largo, y + (Math.abs(i / (q - 1) - 0.5) < 0.3 ? 1.6 : 0)]); });
+    const COL = ['#d3343c', '#e0a52e', '#2f7fb8', '#b5477f', '#e8772e'];
+    const ordine = POSTI.map((_, i) => i); /* giorni sparsi sull'albero, sempre allo stesso modo */
+    for (let i = ordine.length - 1, s = 11; i > 0; i--) { s = (s * 73 + 41) % 1009; const j = s % (i + 1); [ordine[i], ordine[j]] = [ordine[j], ordine[i]]; }
+    const conta = h('b', null, '0');
+    const stella = h('button', { class: 'al-stella', type: 'button', 'aria-label': 'La stella in cima', disabled: true, html: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.6l3 6.9 7.4.6-5.6 4.9 1.7 7.3L12 17.4l-6.5 3.9 1.7-7.3L1.6 9.1 9 8.5z" fill="currentColor"/></svg>' });
+    const palle = PALLE.map((p, i) => {
+      const [px, py] = POSTI[ordine[i]] || [50, 50];
+      const b = h('button', { class: 'al-palla', type: 'button', 'aria-label': `Pallina del ${i + 1}`, style: { left: px + '%', top: py + '%' } }, h('span', { class: 'al-n' }, String(i + 1)), h('span', { class: 'al-e' }, p.e));
+      b.style.setProperty('--c', COL[i % COL.length]);
+      b.addEventListener('click', () => accendi(i)); return b;
+    });
+    const scena = h('div', { class: 'al-scena' },
+      h('div', { class: 'al-alone' }),
+      h('div', { class: 'al-pianta', 'aria-hidden': 'true', html: '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><rect x="45" y="90" width="10" height="10" fill="#6b4226"/><path d="M50 7 L70 33 H62 L82 60 H73 L96 92 H4 L27 60 H18 L38 33 H30 Z" fill="#1f6b48"/><path d="M50 7 L70 33 H62 L82 60 H73 L96 92 H50 Z" fill="#185539"/></svg>' }),
+      stella, palle);
+    const testa = h('p', { class: 'al-giorno' }), frase = h('p', { class: 'al-frase' });
+    const carta = h('div', { class: 'al-carta', 'aria-live': 'polite' }, testa, frase);
+    const segna = () => {
+      conta.textContent = accese.size; palle.forEach((b, i) => b.classList.toggle('accesa', accese.has(i)));
+      const tutte = accese.size === N_P; stella.disabled = !tutte || finito; stella.classList.toggle('chiama', tutte && !finito);
+      scena.classList.toggle('finito', finito); scena.style.setProperty('--luce-al', String(accese.size / Math.max(1, N_P)));
+    };
+    const scrivi = (t, f) => { testa.textContent = t; frase.textContent = f; if (!RIDOTTO) carta.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 260 }); };
+    function accendi(i) {
+      const nuova = !accese.has(i); accese.add(i); palle.forEach((b, k) => b.classList.toggle('scelta', k === i));
+      scrivi(`${i + 1} dicembre`, PALLE[i].testo);
+      if (nuova) { Suono.giusto(); vibra(10); const r = palle[i].getBoundingClientRect(); FX.scintille(r.left + r.width / 2, r.top + r.height / 2, 10); } else Suono.tick();
+      segna();
+      if (nuova && accese.size === N_P) setTimeout(() => { if (!finito) { frase.textContent = PALLE[i].testo + '\n' + (d.stella || 'Manca solo la stella: toccala ⭐'); } }, 700);
+    }
+    stella.addEventListener('click', () => {
+      if (finito || accese.size < N_P) return;
+      finito = true; palle.forEach(b => b.classList.remove('scelta')); segna(); scrivi('24 dicembre', d.fatto || 'Buon Natale! 🎄');
+      const r = stella.getBoundingClientRect(); FX.scintille(r.left + r.width / 2, r.top + r.height / 2, 40); FX.coriandoli(r.left + r.width / 2, r.top + 20, { n: 100 });
+      Suono.vittoria(); vibra([20, 40, 20, 40, 60]);
+      if (!giaFatto) { giaFatto = true; setTimeout(() => x.fine(), 2600); }
+    });
+    segna();
+    if (finito) scrivi('24 dicembre', d.fatto || 'Buon Natale! 🎄'); else scrivi('Vigilia di Natale', d.testo || 'Ogni pallina è un giorno di questo calendario. Toccale tutte per accendere l\'albero.');
+    x.el.append(h('div', { class: 'al' }, scena, h('p', { class: 'al-conta' }, conta, ` / ${N_P} luci accese`), carta));
   },
 
   memory(d, x) {
